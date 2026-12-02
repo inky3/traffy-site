@@ -22,9 +22,10 @@ export type Section = {
   subtitle: string; link: string; buttonText: string; footerGroup: string;
   images: string[];
 };
-export type Activity = { id: string; title: string; date: string; tags: string[]; cover: string | null };
-export type Social = { id: string; title: string; url: string; source: string; types: string[]; date: string; cover: string | null };
-export type Page = { id: string; title: string; cover: string | null; blocks: any[]; date?: string; tags?: string[]; sourceUrl?: string };
+export type Tag = string | { name: string; color: string }; // snapshot uses plain strings
+export type Activity = { id: string; title: string; date: string; tags: Tag[]; cover: string | null };
+export type Social = { id: string; title: string; url: string; source: string; types: Tag[]; date: string; cover: string | null };
+export type Page = { id: string; title: string; cover: string | null; blocks: any[]; date?: string; tags?: Tag[]; sourceUrl?: string };
 
 /* ---------- helpers ---------- */
 export const plain = (rt: any[] = []) => rt.map((t) => t.plain_text).join("");
@@ -147,7 +148,7 @@ export async function getActivities(limit = 4): Promise<Activity[]> {
     id: clean(r.id),
     title: plain(byType(r, "title")?.title),
     date: byType(r, "date")?.date?.start ?? r.created_time,
-    tags: (named(r, ["ความสำคัญ", "Tags"], "multi_select")?.multi_select || []).map((o: any) => o.name),
+    tags: (named(r, ["ความสำคัญ", "Tags"], "multi_select")?.multi_select || []).map((o: any) => ({ name: o.name, color: o.color })),
     cover: await imageOf(r),
   })));
 }
@@ -160,7 +161,7 @@ export async function getSocial(limit = 4): Promise<Social[]> {
     title: plain(byType(r, "title")?.title),
     url: byType(r, "url")?.url || "",
     source: plain(named(r, ["ที่มา", "Source"], "rich_text")?.rich_text),
-    types: (named(r, ["ประเภท", "Tags"], "multi_select")?.multi_select || []).map((o: any) => o.name),
+    types: (named(r, ["ประเภท", "Tags"], "multi_select")?.multi_select || []).map((o: any) => ({ name: o.name, color: o.color })),
     date: byType(r, "date")?.date?.start ?? r.created_time,
     cover: await imageOf(r),
   })));
@@ -214,8 +215,8 @@ export async function getPage(id: string): Promise<Page | null> {
         blocks: await getBlocks(id, c),
         // database rows (news / activities) carry these
         date: props.find((p) => p.type === "date")?.date?.start,
-        tags: props.filter((p) => p.type === "multi_select").flatMap((p) => p.multi_select.map((o: any) => o.name))
-          .filter((t: string) => t !== "Facebook"),
+        tags: props.filter((p) => p.type === "multi_select").flatMap((p) => p.multi_select)
+          .filter((o: any) => o.name !== "Facebook").map((o: any) => ({ name: o.name, color: o.color })),
         sourceUrl: props.find((p) => p.type === "url")?.url || undefined,
       };
     } catch { /* not in this workspace, try the next */ }

@@ -79,9 +79,9 @@ function Block({ b }: { b: any }) {
   const kids = b.children ? <Blocks blocks={b.children} /> : null;
   switch (b.type) {
     case "paragraph": return v.rich_text?.length ? <p><Text rt={v.rich_text} /></p> : <div className="sp" />;
-    case "heading_1": return <h2><Text rt={v.rich_text} /></h2>;
-    case "heading_2": return <h3><Text rt={v.rich_text} /></h3>;
-    case "heading_3": return <h4><Text rt={v.rich_text} /></h4>;
+    case "heading_1": return <h2 id={`h-${b.id}`}><Text rt={v.rich_text} /></h2>;
+    case "heading_2": return <h3 id={`h-${b.id}`}><Text rt={v.rich_text} /></h3>;
+    case "heading_3": return <h4 id={`h-${b.id}`}><Text rt={v.rich_text} /></h4>;
     case "quote": return <blockquote><Text rt={v.rich_text} />{kids}</blockquote>;
     case "callout": return <div className="callout">{v.icon?.emoji && <span>{v.icon.emoji}</span>}<div><Text rt={v.rich_text} />{kids}</div></div>;
     case "divider": return <hr />;
@@ -117,7 +117,7 @@ function Block({ b }: { b: any }) {
         </div>
       </div>
     );
-    case "column_list": return <div className="cols">{b.children?.map((c: any) => (
+    case "column_list": return <div className="cols" style={{ ["--cols" as string]: b.children?.length || 1 }}>{b.children?.map((c: any) => (
       <div className="col" key={c.id} style={{ flex: c.column?.width_ratio ?? 1 }}><Blocks blocks={c.children || []} /></div>
     ))}</div>;
     case "synced_block": return kids;

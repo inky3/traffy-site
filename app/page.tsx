@@ -1,90 +1,54 @@
 import Link from "next/link";
 import { getSections, getActivities, getSocial, toHref, type Section } from "@/lib/notion";
-import { Embed, LinkCard, isSlides } from "@/components/Blocks";
+import { Embed, isSlides } from "@/components/Blocks";
+import { Pill, NButton, PageLink, thDate } from "@/components/Notion";
 
 export const revalidate = 60; // re-read Notion at most every minute (plus instant via /api/revalidate)
 
-const v = (i: number) => ({ "--i": i }) as React.CSSProperties; // stagger index
-
-const thDate = (d: string) => d ? new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "";
-
-function Btn({ s, ghost }: { s: Section; ghost?: boolean }) {
-  if (!s.link || !s.buttonText) return null;
-  const h = toHref(s.link);
-  const cls = ghost ? "btn btn-ghost" : "btn";
-  return h.startsWith("/") ? <Link href={h} className={cls}>{s.buttonText}</Link>
-    : <a href={h} className={cls} target="_blank" rel="noreferrer">{s.buttonText}</a>;
-}
-
 /* eslint-disable @next/next/no-img-element */
-function Hero({ s }: { s: Section }) {
+
+/** Notion inline database, gallery view */
+function Gallery({ title, children, more }: { title: string; children: React.ReactNode; more?: React.ReactNode }) {
   return (
-    <section className="hero">
-      <div className="hero-media"><img className="hero-cover" src={s.images[0] || "/brand/cover.webp"} alt={s.subtitle || s.name} /></div>
-      <div className="wrap hero-bar">
-        <div>
-          <h1>{s.name}</h1>
-          <p className="lead">{s.subtitle}</p>
-        </div>
-        <div className="row"><Btn s={s} /><a className="btn btn-ghost" href="#activities">ดูความเคลื่อนไหว</a></div>
+    <div className="n-db" data-reveal>
+      <div className="n-db-head">
+        <span className="n-db-title">{title}</span>
+        <span className="n-db-view">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1" /><rect x="9" y="1.5" width="5.5" height="5.5" rx="1" /><rect x="1.5" y="9" width="5.5" height="5.5" rx="1" /><rect x="9" y="9" width="5.5" height="5.5" rx="1" /></svg>
+          Gallery
+        </span>
       </div>
-    </section>
-  );
-}
-
-function Audience({ items }: { items: Section[] }) {
-  return (
-    <section className="wrap sec">
-      <div className="aud" data-reveal>
-        {items.map((s, i) => (
-          <Link key={s.id} href={toHref(s.link)} style={v(i)} className={`aud-card ${i % 2 ? "aud-blue" : "aud-orange"}`}>
-            {s.images[0] && <img src={s.images[0]} alt="" />}
-            <div className="aud-body">
-              <h3>{s.name}</h3>
-              <p>{s.subtitle}</p>
-              <span className="aud-cta">{s.buttonText || "ดูเพิ่มเติม"} →</span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Banner({ s }: { s: Section }) {
-  if (!s.images.length) return null;
-  const imgs = s.images.map((src, i) => <img key={i} src={src} alt={s.name} loading="lazy" />);
-  return <section className="wrap sec"><div data-reveal className={`banner n${Math.min(s.images.length, 3)}`}>
-    {s.link ? <a href={toHref(s.link)}>{imgs}</a> : imgs}
-  </div></section>;
-}
-
-function Head({ s, extra }: { s: Section; extra?: React.ReactNode }) {
-  return (
-    <div className="sec-head" data-reveal>
-      <div><h2>{s.name}</h2>{s.subtitle && <p className="muted">{s.subtitle}</p>}</div>
-      {extra}
+      <div className="n-gallery">{children}</div>
+      {more}
     </div>
+  );
+}
+
+function Card({ href, cover, title, children }: { href: string; cover: string | null; title: string; children?: React.ReactNode }) {
+  return (
+    <Link href={href} className="n-card">
+      <div className="n-card-cover">{cover ? <img src={cover} alt="" loading="lazy" /> : null}</div>
+      <div className="n-card-body">
+        <div className="n-card-title">{title}</div>
+        {children}
+      </div>
+    </Link>
   );
 }
 
 async function Activities({ s }: { s: Section }) {
   const items = await getActivities(4);
   return (
-    <section className="wrap sec" id="activities">
-      <Head s={s} extra={<Btn s={s} ghost />} />
-      <div className="cards cards-feature" data-reveal>
-        {items.map((a, i) => (
-          <Link key={a.id} href={`/p/${a.id}`} className="card" style={v(i)}>
-            {a.cover ? <img src={a.cover} alt="" loading="lazy" /> : <div className="card-ph" />}
-            <div className="card-body">
-              <span className="date">{thDate(a.date)}</span>
-              <span className="card-title">{a.title}</span>
-              <div className="tags">{a.tags.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}</div>
-            </div>
-          </Link>
+    <section id="activities">
+      <h2 className="n-h1">{s.name}</h2>
+      <Gallery title="ล่าสุด" more={s.link && <PageLink href={s.link}>{s.buttonText || "ดูทั้งหมด"}</PageLink>}>
+        {items.map((a) => (
+          <Card key={a.id} href={`/p/${a.id}`} cover={a.cover} title={a.title}>
+            <div className="n-card-prop">{a.tags.slice(0, 3).map((t, i) => <Pill key={i} t={t} />)}</div>
+            <div className="n-card-prop n-muted">{thDate(a.date, "long")}</div>
+          </Card>
         ))}
-      </div>
+      </Gallery>
     </section>
   );
 }
@@ -92,82 +56,110 @@ async function Activities({ s }: { s: Section }) {
 async function SocialFeed({ s }: { s: Section }) {
   const items = await getSocial(4);
   return (
-    <section className="soft"><div className="wrap sec">
-      <Head s={s} />
-      <div className="cards cards-4" data-reveal>
-        {items.map((n, i) => (
-          <Link key={n.id} href={`/p/${n.id}`} className="news" style={v(i)}>
-            {n.cover ? <img src={n.cover} alt="" loading="lazy" /> : <div className="card-ph" />}
-            <div className="tags">{n.types.map((t) => <span key={t} className="tag tag-blue">{t}</span>)}</div>
-            <span className="news-title">{n.title}</span>
-            <span className="news-src">{n.source} · {thDate(n.date)}</span>
-          </Link>
+    <section>
+      <Gallery title={s.name}>
+        {items.map((n) => (
+          <Card key={n.id} href={`/p/${n.id}`} cover={n.cover} title={n.title}>
+            <div className="n-card-prop">{n.types.map((t, i) => <Pill key={i} t={t} />)}</div>
+            <div className="n-card-prop n-muted">{n.source}</div>
+            <div className="n-card-prop n-muted">{thDate(n.date, "long")}</div>
+          </Card>
         ))}
-      </div>
-    </div></section>
+      </Gallery>
+    </section>
   );
 }
 
-function Grid({ s }: { s: Section }) {
-  if (!s.images.length) return null;
-  return <section className="wrap sec"><Head s={s} />
-    <div className="grid" data-reveal>{s.images.map((src, i) => <img key={i} src={src} alt="" loading="lazy" style={v(i)} />)}</div>
-  </section>;
-}
-
-function EmbedSec({ s }: { s: Section }) {
-  return <section className="wrap sec"><Head s={s} extra={<a className="btn btn-ghost" href={s.link} target="_blank" rel="noreferrer">เปิดเว็บไซต์ ↗</a>} />
-    <div className="browser" data-reveal><div className="browser-bar"><i /><i /><i /><span>{s.link.replace(/^https?:\/\//, "")}</span></div>
-      <iframe src={s.link} title={s.name} loading="lazy" /></div>
-  </section>;
+function Images({ srcs, cols }: { srcs: string[]; cols?: number }) {
+  if (!srcs.length) return null;
+  return (
+    <div className="n-columns n-zoom" data-reveal style={{ ["--cols" as string]: cols ?? srcs.length }}>
+      {srcs.map((src, i) => <div key={i} className="n-column"><img className="n-image" src={src} alt="" loading="lazy" /></div>)}
+    </div>
+  );
 }
 
 function Guides({ items }: { items: Section[] }) {
-  const slides = items.filter((s) => isSlides(s.link));
-  const links = items.filter((s) => s.link && !isSlides(s.link));
-  return <section className="soft"><div className="wrap sec">
-    <Head s={items[0]} />
-    {slides.length > 0 && <div className={`slides n${Math.min(slides.length, 2)}`} data-reveal>
-      {slides.map((s, i) => (
-        <div key={s.id} className="slide" style={v(i)}>
-          <Embed url={s.link} title={s.buttonText || s.name} />
-          <div className="slide-meta">
-            <span>{s.buttonText || s.name}</span>
-            <a href={s.link} target="_blank" rel="noreferrer">เปิดเต็มจอ ↗</a>
+  const first = items[0];
+  return (
+    <section>
+      <h2 className="n-h1">{first.name}</h2>
+      {first.subtitle && <p>{first.subtitle}</p>}
+      <div className="n-columns" data-reveal style={{ ["--cols" as string]: Math.min(items.length, 2) }}>
+        {items.map((s) => (
+          <div key={s.id} className="n-column">
+            {isSlides(s.link) || /youtu/.test(s.link) ? <Embed url={s.link} title={s.buttonText || s.name} /> : null}
+            <PageLink href={s.link}>{s.buttonText || s.name}</PageLink>
           </div>
-        </div>
-      ))}
-    </div>}
-    {links.length > 0 && <div className="guides">{links.map((s) => <LinkCard key={s.id} href={s.link} title={s.buttonText || s.name} />)}</div>}
-  </div></section>;
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default async function Home() {
-  const sections = (await getSections()).filter((s) => s.type !== "Footer link");
+  const all = (await getSections()).filter((s) => s.type !== "Footer link");
+  const hero = all.find((s) => s.type === "Hero");
+  const rest = all.filter((s) => s !== hero);
   // merge neighbouring rows of the same group-type (e.g. two audience cards)
-  const blocks: Section[][] = [];
-  for (const s of sections) {
-    const last = blocks.at(-1);
+  const groups: Section[][] = [];
+  for (const s of rest) {
+    const last = groups.at(-1);
     if (last && last[0].type === s.type && ["Audience card", "Guides"].includes(s.type)) last.push(s);
-    else blocks.push([s]);
+    else groups.push([s]);
   }
+
   return (
     <>
-      {blocks.map((g) => {
-        const s = g[0];
-        switch (s.type) {
-          case "Hero": return <Hero key={s.id} s={s} />;
-          case "Audience card": return <Audience key={s.id} items={g} />;
-          case "Banner": return <Banner key={s.id} s={s} />;
-          case "Video": return <section key={s.id} className="wrap sec" data-reveal><Embed url={s.link} title={s.name} /></section>;
-          case "Social feed": return <SocialFeed key={s.id} s={s} />;
-          case "Activities feed": return <Activities key={s.id} s={s} />;
-          case "Image grid": return <Grid key={s.id} s={s} />;
-          case "Embed": return <EmbedSec key={s.id} s={s} />;
-          case "Guides": return <Guides key={s.id} items={g} />;
-          default: return null;
-        }
-      })}
+      {/* Notion page cover + icon + title */}
+      <div className="n-cover"><img src={hero?.images[0] || "/brand/cover.webp"} alt={hero?.subtitle || ""} /></div>
+      <article className="n-page">
+        <img className="n-icon" src="/brand/icon.png" alt="" width={78} height={78} />
+        <h1 className="n-title">{hero?.name || "Traffy Fondue"}</h1>
+        {hero?.subtitle && <p className="n-lead">{hero.subtitle}</p>}
+        <div className="n-buttons">
+          {hero?.link && <NButton href={hero.link} primary>{hero.buttonText || "แจ้งปัญหา"}</NButton>}
+          <NButton href="#activities">ดูความเคลื่อนไหว</NButton>
+        </div>
+
+        {groups.map((g) => {
+          const s = g[0];
+          switch (s.type) {
+            case "Banner": return <Images key={s.id} srcs={s.images} />;
+            case "Audience card": return (
+              <div key={s.id} className="n-columns" data-reveal style={{ ["--cols" as string]: g.length }}>
+                {g.map((a) => (
+                  <div key={a.id} className="n-column">
+                    {a.images[0] && <Link href={toHref(a.link)}><img className="n-image n-image-link" src={a.images[0]} alt={a.name} loading="lazy" /></Link>}
+                    <NButton href={a.link}>{a.buttonText || a.name} →</NButton>
+                    {a.subtitle && <p className="n-muted n-small">{a.subtitle}</p>}
+                  </div>
+                ))}
+              </div>
+            );
+            case "Video": return <div key={s.id} data-reveal><hr className="n-divider" /><Embed url={s.link} title={s.name} /><hr className="n-divider" /></div>;
+            case "Social feed": return <SocialFeed key={s.id} s={s} />;
+            case "Activities feed": return <Activities key={s.id} s={s} />;
+            case "Image grid": return s.images.length ? (
+              <section key={s.id}>
+                <h2 className="n-h1">{s.name}</h2>
+                <Images srcs={s.images.slice(0, 2)} />
+                <Images srcs={s.images.slice(2)} cols={3} />
+              </section>
+            ) : null;
+            case "Embed": return (
+              <section key={s.id}>
+                <h2 className="n-h1">ตัวอย่างการใช้งานจริง</h2>
+                <h3 className="n-h2"><a className="n-orange" href={s.link} target="_blank" rel="noreferrer">{s.name}</a></h3>
+                {s.subtitle && <blockquote className="n-quote"><strong>{s.subtitle}</strong></blockquote>}
+                <div className="n-embed" data-reveal><iframe src={s.link} title={s.name} loading="lazy" /></div>
+              </section>
+            );
+            case "Guides": return <Guides key={s.id} items={g} />;
+            default: return null;
+          }
+        })}
+      </article>
     </>
   );
 }
