@@ -56,7 +56,11 @@ async function fetchPage() {
   if (!res.ok) throw new Error(`worker ${res.status}`);
   const raw = await res.json();
   const blocks = {};
-  for (const [id, rec] of Object.entries(raw)) if (rec?.value) blocks[id] = rec.value;
+  // records are {spaceId, value: {value: <block>, role}}; older worker builds used {value: <block>}
+  for (const [id, rec] of Object.entries(raw)) {
+    const v = rec?.value?.value ?? rec?.value;
+    if (v?.type || v?.name) blocks[id] = v;
+  }
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
     if (b.type === "image") b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id));
@@ -107,7 +111,8 @@ await mkdir("public/n", { recursive: true });
 await mkdir("src/data", { recursive: true });
 try {
   const [blocks, feeds] = await Promise.all([fetchPage(), fetchFeeds()]);
-  if (!blocks[Object.keys(blocks).find((k) => k.replace(/-/g, "") === PAGE_ID)]) throw new Error("root page missing in worker data");
+  const rootKey = Object.keys(blocks).find((k) => k.replace(/-/g, "") === PAGE_ID);
+  if (!blocks[rootKey]?.content?.length) throw new Error("root page has no content in worker data");
   await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds }));
   console.log(`saved ${Object.keys(blocks).length} blocks, feeds: ${Object.entries(feeds).map(([k, v]) => `${k.slice(0, 4)}=${v.length}`).join(" ")}`);
 } catch (e) {
