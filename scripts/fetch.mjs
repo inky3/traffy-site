@@ -43,6 +43,12 @@ async function saveImage(url) {
   return job;
 }
 
+/** canva.link/xyz -> full canva.com URL (embeds need the long form) */
+async function expand(url) {
+  if (!url || !/canva\.link\//.test(url)) return url || null;
+  try { return (await fetch(url, { redirect: "manual" })).headers.get("location") || url; } catch { return url; }
+}
+
 /** Notion's own image proxy works for published pages, incl. attachment: sources */
 function notionImage(src, blockId, table = "block") {
   if (!src) return null;
@@ -64,6 +70,7 @@ async function fetchPage() {
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
     if (b.type === "image") b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id));
+    if (b.type === "embed" || b.type === "video") b._src = await expand(b.format?.display_source || b.properties?.source?.[0]?.[0]);
     if (b.format?.page_cover) b._cover = await saveImage(notionImage(b.format.page_cover, b.id));
     const icon = b.format?.page_icon;
     if (icon && !/^\p{Extended_Pictographic}/u.test(icon)) b._icon = await saveImage(notionImage(icon, b.id));

@@ -36,7 +36,7 @@ const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
 )}
 {(b.type === "video" || b.type === "embed") && (
   <div class="n-embed" style={b.type === "embed" && f.block_height ? `height:${f.block_height}px` : "aspect-ratio:16/9"}>
-    <iframe src={embedSrc(f.display_source || b.properties?.source?.[0]?.[0])} title="embed" loading="lazy" allowfullscreen></iframe>
+    <iframe src={embedSrc(b._src || f.display_source || b.properties?.source?.[0]?.[0])} title="embed" loading="lazy" allowfullscreen></iframe>
   </div>
 )}
 {b.type === "bookmark" && <a class="n-bookmark" href={b.properties?.link?.[0]?.[0]}>{plain(t) || b.properties?.link?.[0]?.[0]}</a>}
@@ -63,13 +63,13 @@ const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
     ))}
   </div>
 )}
-{b.type === "collection_view" && feed && (
+{b.type === "collection_view" && (feed || db) && (
   <div class="n-db">
     <div class="n-db-head">
       <span class="n-db-title">{plain(db?.name) || "ฐานข้อมูล"}</span>
       <span class="n-db-view">▦ Gallery</span>
     </div>
-    {feed.length ? (
+    {feed?.length ? (
       <div class="n-gallery">
         {feed.slice(0, 4).map((r) => (
           <a class="n-card" href={pageHref(r.id)}>
@@ -83,6 +83,6 @@ const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
           </a>
         ))}
       </div>
-    ) : <p class="n-muted">ยังไม่มีข้อมูล (ตรวจสอบ NOTION_TOKEN)</p>}
+    ) : <p class="n-muted">{feed ? "ยังไม่มีรายการ" : "ยังไม่มีข้อมูล (ต้องตั้ง NOTION_TOKEN ให้ Preview ใน Vercel)"}</p>}
   </div>
 )}
