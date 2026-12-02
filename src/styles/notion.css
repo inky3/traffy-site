@@ -1,0 +1,118 @@
+/* Notion page look, rebuilt as plain CSS (no Notion JS). */
+:root {
+  --text: rgb(55, 53, 47);
+  --muted: rgba(55, 53, 47, .65);
+  --divider: rgba(55, 53, 47, .16);
+  --hover: rgba(55, 53, 47, .06);
+  --gray-bg: rgb(241, 241, 239);
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica,
+    "Apple Color Emoji", Arial, "Noto Sans Thai", "Leelawadee UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; color: var(--text); background: #fff; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.n-muted { color: var(--muted); }
+
+/* top bar (as on a published Notion site) */
+.n-topbar { position: sticky; top: 0; z-index: 20; height: 45px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); }
+.n-crumb { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 6px; font-size: 14px; text-decoration: none; }
+.n-crumb:hover { background: var(--hover); }
+.n-crumb img { border-radius: 4px; }
+.n-topbtn { font-size: 14px; font-weight: 500; color: #fff; background: rgb(35, 131, 226); padding: 4px 10px; border-radius: 6px; text-decoration: none; }
+.n-topbtn:hover { background: rgb(0, 117, 211); }
+
+/* cover / icon / title */
+.n-cover { height: 30vh; max-height: 280px; min-height: 160px; overflow: hidden; }
+.n-cover img { width: 100%; height: 100%; object-fit: cover; }
+.n-page { max-width: calc(708px + 192px); margin: 0 auto; padding: 0 96px 30vh; }
+body.full .n-page { max-width: none; }
+.n-page.no-cover { padding-top: 60px; }
+.n-icon { width: 78px; height: 78px; margin-top: -42px; position: relative; border-radius: 4px; }
+.n-icon-emoji { font-size: 78px; line-height: 1; width: auto; height: auto; }
+.n-title { font-size: 40px; font-weight: 700; line-height: 1.2; margin: 24px 0 8px; padding: 3px 2px; }
+
+/* text blocks */
+.n-text { margin: 1px 0; padding: 3px 2px; min-height: 1.5em; white-space: pre-wrap; word-break: break-word; }
+.n-h1 { font-size: 1.875em; font-weight: 600; line-height: 1.3; margin: 2em 0 4px; padding: 3px 2px; }
+.n-h2 { font-size: 1.5em; font-weight: 600; line-height: 1.3; margin: 1.4em 0 1px; padding: 3px 2px; }
+.n-h3 { font-size: 1.25em; font-weight: 600; line-height: 1.3; margin: 1em 0 1px; padding: 3px 2px; }
+.n-quote { margin: 4px 0; padding: 3px 14px; border-left: 3px solid currentColor; font-size: 1.2em; }
+.n-divider { border: 0; border-top: 1px solid var(--divider); margin: 15px 0; }
+.n-list { margin: 1px 0; padding-left: 1.7em; } .n-list li { padding: 3px 0; }
+.n-callout { display: flex; gap: 8px; padding: 16px 16px 16px 12px; border-radius: 4px; margin: 4px 0; }
+.n-toggle { padding: 3px 2px; } .n-toggle summary { cursor: pointer; } .n-toggle > :not(summary) { margin-left: 26px; }
+.n-link { text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 3px; }
+.n-link:hover { text-decoration-color: currentColor; }
+code { background: rgba(135, 131, 120, .15); color: #eb5757; border-radius: 4px; padding: .2em .4em; font-size: 85%; }
+
+/* Notion colours */
+.c-gray { color: rgb(120, 119, 116); } .c-brown { color: rgb(159, 107, 83); } .c-orange { color: rgb(217, 115, 13); }
+.c-yellow { color: rgb(203, 145, 47); } .c-green { color: rgb(68, 131, 97); } .c-blue { color: rgb(51, 126, 169); }
+.c-purple { color: rgb(144, 101, 176); } .c-pink { color: rgb(193, 76, 138); } .c-red { color: rgb(212, 76, 71); }
+.c-gray_background { background: rgb(241, 241, 239); } .c-brown_background { background: rgb(244, 238, 238); }
+.c-orange_background { background: rgb(251, 236, 221); } .c-yellow_background { background: rgb(251, 243, 219); }
+.c-green_background { background: rgb(237, 243, 236); } .c-blue_background { background: rgb(231, 243, 248); }
+.c-purple_background { background: rgba(244, 240, 247, .8); } .c-pink_background { background: rgba(249, 238, 243, .8); }
+.c-red_background { background: rgb(253, 235, 236); }
+
+/* columns, images, embeds */
+.n-columns { display: flex; gap: 46px; margin: 2px 0; }
+.n-column { min-width: 0; display: flex; flex-direction: column; }
+.n-image { margin: 4px 0; padding: 3px 2px; }
+.n-image img { width: 100%; height: auto; border-radius: 2px; }
+.n-zoomable { cursor: zoom-in; }
+figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px; }
+.n-embed { position: relative; margin: 4px 0; border-radius: 2px; overflow: hidden; }
+.n-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.n-bookmark { display: block; padding: 12px 14px; border: 1px solid var(--divider); border-radius: 4px; margin: 4px 0; text-decoration: none; }
+
+/* page links, buttons */
+.n-pagelink { display: flex; align-items: center; gap: 6px; margin: 1px 0; padding: 3px 2px; border-radius: 4px; text-decoration: none; }
+.n-pagelink:hover { background: var(--hover); }
+.n-pagetitle { border-bottom: 1px solid var(--divider); font-weight: 500; line-height: 1.3; }
+/* Notion forces a minimum button size; here it can be any size */
+.n-button { display: inline-flex; align-items: center; width: fit-content; margin: 6px 0; padding: 4px 10px; border-radius: 6px;
+  font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: inset 0 0 0 1px var(--divider); transition: background .12s; }
+.n-button:hover { background: var(--hover); }
+
+/* database: gallery view */
+.n-db { margin: 12px 0; }
+.n-db-head { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--divider); }
+.n-db-title { font-size: 1.25em; font-weight: 700; }
+.n-db-view { font-size: 14px; padding: 2px 6px; border-radius: 4px; background: var(--hover); }
+.n-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.n-card { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; text-decoration: none; background: #fff;
+  box-shadow: rgba(15, 15, 15, .1) 0 0 0 1px, rgba(15, 15, 15, .1) 0 2px 4px; transition: transform .2s, box-shadow .2s; }
+.n-card:hover { transform: translateY(-2px); box-shadow: rgba(15, 15, 15, .1) 0 0 0 1px, rgba(15, 15, 15, .12) 0 8px 18px; }
+.n-card-cover { aspect-ratio: 16/10; background: var(--gray-bg); overflow: hidden; border-bottom: 1px solid rgba(55, 53, 47, .09); }
+.n-card-cover img { width: 100%; height: 100%; object-fit: cover; }
+.n-card-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+.n-card-title { font-size: 14px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.n-card-prop { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; }
+.n-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 3px; font-size: 12px; white-space: nowrap;
+  color: rgb(50, 48, 44); background: rgba(227, 226, 224, .5); }
+.n-gray { background: rgb(227, 226, 224); } .n-brown { background: rgb(238, 224, 218); } .n-orange { background: rgb(250, 222, 201); }
+.n-yellow { background: rgb(253, 236, 200); } .n-green { background: rgb(219, 237, 219); } .n-blue { background: rgb(211, 229, 239); }
+.n-purple { background: rgb(232, 222, 238); } .n-pink { background: rgb(245, 224, 233); } .n-red { background: rgb(255, 226, 221); }
+
+/* extras (not in Notion) */
+.n-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: rgb(217, 115, 13); transform: scaleX(0); transform-origin: 0 50%; z-index: 30; }
+.n-totop { position: fixed; right: 20px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; font-size: 18px; cursor: pointer;
+  box-shadow: rgba(15, 15, 15, .1) 0 0 0 1px, rgba(15, 15, 15, .1) 0 3px 6px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.n-totop.show { opacity: 1; pointer-events: auto; }
+.n-lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(15, 15, 15, .8); display: grid; place-items: center; padding: 24px; cursor: zoom-out; }
+.n-lightbox[hidden] { display: none; }
+.n-lightbox img { max-width: 100%; max-height: 100%; border-radius: 4px; }
+.n-lightbox button { position: absolute; top: 12px; right: 18px; background: none; border: 0; color: #fff; font-size: 32px; cursor: pointer; }
+
+/* mobile: Notion keeps columns side by side; we stack them */
+@media (max-width: 760px) {
+  .n-page { padding: 0 20px 30vh; }
+  .n-columns { flex-direction: column; gap: 4px; }
+  .n-column { flex: 1 1 auto !important; }
+  .n-image { width: 100% !important; }
+  .n-title { font-size: 32px; }
+}

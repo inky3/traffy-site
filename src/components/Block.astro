@@ -1,0 +1,88 @@
+---
+import { get, groups, rich, plain, pageHref, href, embedSrc, feeds, thDate, BUTTONS, ALIASES, type B } from "../lib/notion";
+interface Props { b: B }
+const { b } = Astro.props;
+const f = b.format || {};
+const t = b.properties?.title;
+const kids = groups(b.content);
+const id = b.id.replace(/-/g, "");
+const width = f.block_width && !f.block_full_width ? `${f.block_width}px` : undefined;
+const align = f.block_alignment === "right" ? "margin-left:auto" : f.block_alignment === "center" ? "margin:0 auto" : "";
+const color = f.block_color ? `c-${f.block_color}` : "";
+const feed = feeds[b.id];
+const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
+---
+{b.type === "text" && (t ? <p class={`n-text ${color}`} set:html={rich(t)} /> : <p class="n-text n-empty" />)}
+{b.type === "header" && <h2 id={`h-${id}`} class={`n-h1 ${color}`} set:html={rich(t)} />}
+{b.type === "sub_header" && <h3 id={`h-${id}`} class={`n-h2 ${color}`} set:html={rich(t)} />}
+{b.type === "sub_sub_header" && <h4 id={`h-${id}`} class={`n-h3 ${color}`} set:html={rich(t)} />}
+{b.type === "quote" && <blockquote class={`n-quote ${color}`} set:html={rich(t)} />}
+{b.type === "divider" && <hr class="n-divider" />}
+{b.type === "callout" && (
+  <div class={`n-callout ${f.block_color?.endsWith("_background") ? `c-${f.block_color}` : "c-gray_background"}`}>
+    {f.page_icon && <span class="n-callout-icon">{f.page_icon}</span>}
+    <div><span set:html={rich(t)} />{kids.map((g) => g.items.map((c) => <Astro.self b={c} />))}</div>
+  </div>
+)}
+{b.type === "toggle" && <details class="n-toggle"><summary set:html={rich(t)} />{kids.map((g) => g.items.map((c) => <Astro.self b={c} />))}</details>}
+{b.type === "to_do" && <label class="n-todo"><input type="checkbox" checked={b.properties?.checked?.[0]?.[0] === "Yes"} disabled /> <span set:html={rich(t)} /></label>}
+{b.type === "image" && b._img && (
+  <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
+    {f.image_hyperlink
+      ? <a href={href(f.image_hyperlink)}><img src={b._img} alt={plain(b.properties?.caption)} loading="lazy" decoding="async" /></a>
+      : <img src={b._img} alt={plain(b.properties?.caption)} loading="lazy" decoding="async" class="n-zoomable" />}
+    {b.properties?.caption && <figcaption set:html={rich(b.properties.caption)} />}
+  </figure>
+)}
+{(b.type === "video" || b.type === "embed") && (
+  <div class="n-embed" style={b.type === "embed" && f.block_height ? `height:${f.block_height}px` : "aspect-ratio:16/9"}>
+    <iframe src={embedSrc(f.display_source || b.properties?.source?.[0]?.[0])} title="embed" loading="lazy" allowfullscreen></iframe>
+  </div>
+)}
+{b.type === "bookmark" && <a class="n-bookmark" href={b.properties?.link?.[0]?.[0]}>{plain(t) || b.properties?.link?.[0]?.[0]}</a>}
+{b.type === "page" && (
+  <a class="n-pagelink" href={pageHref(b.id)}>
+    <span class="n-pageicon">{f.page_icon && /^\p{Extended_Pictographic}/u.test(f.page_icon) ? f.page_icon : "📄"}</span>
+    <span class="n-pagetitle">{plain(t) || "Untitled"}</span>
+  </a>
+)}
+{b.type === "alias" && (
+  <a class="n-pagelink" href={pageHref(f.alias_pointer?.id || "")}>
+    <span class="n-pageicon">↗</span><span class="n-pagetitle">{ALIASES[(f.alias_pointer?.id || "").replace(/-/g, "")] || "ลิงก์"}</span>
+  </a>
+)}
+{b.type === "button" && BUTTONS[id] && <a class="n-button" href={BUTTONS[id].href}>{BUTTONS[id].label}</a>}
+{b.type === "column_list" && (
+  <div class="n-columns">
+    {(b.content || []).map((cid: string) => get(cid)).filter(Boolean).map((col: B) => (
+      <div class="n-column" style={`flex:${col.format?.column_ratio ?? 1} 1 0`}>
+        {groups(col.content).map((g) => g.kind === "one" ? <Astro.self b={g.items[0]} /> :
+          g.kind === "ul" ? <ul class="n-list">{g.items.map((c) => <li><span set:html={rich(c.properties?.title)} /></li>)}</ul>
+          : <ol class="n-list">{g.items.map((c) => <li><span set:html={rich(c.properties?.title)} /></li>)}</ol>)}
+      </div>
+    ))}
+  </div>
+)}
+{b.type === "collection_view" && feed && (
+  <div class="n-db">
+    <div class="n-db-head">
+      <span class="n-db-title">{plain(db?.name) || "ฐานข้อมูล"}</span>
+      <span class="n-db-view">▦ Gallery</span>
+    </div>
+    {feed.length ? (
+      <div class="n-gallery">
+        {feed.slice(0, 4).map((r) => (
+          <a class="n-card" href={pageHref(r.id)}>
+            <div class="n-card-cover">{r.cover && <img src={r.cover} alt="" loading="lazy" decoding="async" />}</div>
+            <div class="n-card-body">
+              <div class="n-card-title">{r.title}</div>
+              {r.tags.length > 0 && <div class="n-card-prop">{r.tags.map((tg: any) => <span class={`n-pill n-${tg.color}`}>{tg.name}</span>)}</div>}
+              {r.source && <div class="n-card-prop n-muted">{r.source}</div>}
+              {r.date && <div class="n-card-prop n-muted">{thDate(r.date)}</div>}
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : <p class="n-muted">ยังไม่มีข้อมูล (ตรวจสอบ NOTION_TOKEN)</p>}
+  </div>
+)}
