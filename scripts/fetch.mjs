@@ -8,21 +8,26 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import sharp from "sharp";
+import ffmpeg from "ffmpeg-static";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+const run = promisify(execFile);
 
 const PAGE_ID = process.env.NOTION_PAGE_ID || "3cb1ee1bcf19827992ae812ee0bd6ff9";
 const SITE = process.env.NOTION_SITE || "https://salt-beanie-d24.notion.site";
 const WORKER = process.env.NOTION_WORKER || "https://notion-api.splitbee.io";
-// inline databases on the page -> official API data source
-const FEEDS = {
-  "6301ee1b-cf19-8351-a73c-81672cc7236f": { ds: "83f1ee1b-cf19-82dc-9eb3-07820a42679a", date: "Date" },
-  "b8b1ee1b-cf19-8223-8d49-81aa288a229c": { ds: "b631ee1b-cf19-83ce-a9a8-0753f6d9d98a", date: "วันที่" },
-};
+// which list page an inline database becomes, by its name (titles shown on the site)
+const FEED_KINDS = [
+  { test: /ข่าว/, slug: "news", title: "ข่าวและสังคมออนไลน์" },
+  { test: /ล่าสุด|กิจกรรม/, slug: "activities", title: "กิจกรรมและความก้าวหน้า" },
+];
 const OUT = "src/data/notion.json";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** path -> { w, h, set: [[path, width], ...] } so pages can use width/height + srcset */
 const images = {};
+const feedPages = [];
 const WIDTHS = [480, 960];
 async function variants(path) {
   const file = `public${path}`;
@@ -38,6 +43,18 @@ async function variants(path) {
   return path;
 }
 
+/** animated GIF -> small looping MP4 (often 10-20x smaller) + WebP poster */
+async function gifToVideo(buf, name) {
+  const gif = `/tmp/${name}.gif`, mp4 = `public/n/${name}.mp4`;
+  await writeFile(gif, buf);
+  await run(ffmpeg, ["-v", "error", "-y", "-i", gif, "-movflags", "+faststart", "-pix_fmt", "yuv420p",
+    "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-an", mp4]);
+  await sharp(buf, { pages: 1 }).webp({ quality: 74 }).toFile(`public/n/${name}.webp`);
+  const poster = await variants(`/n/${name}.webp`);
+  images[poster].video = `/n/${name}.mp4`;
+  return poster;
+}
+
 /** download once, shrink to <= maxW and convert to WebP; returns a local path (remote URL if it fails) */
 const seen = new Map();
 async function saveImage(url, maxW = 1600) {
@@ -51,11 +68,8 @@ async function saveImage(url, maxW = 1600) {
       const buf = Buffer.from(await res.arrayBuffer());
       const name = createHash("sha1").update(key).digest("hex").slice(0, 16);
       const type = res.headers.get("content-type") || "";
-      if (/gif|svg/.test(type)) { // keep animation / vectors as they are
-        const ext = type.includes("gif") ? "gif" : "svg";
-        await writeFile(`public/n/${name}.${ext}`, buf);
-        return `/n/${name}.${ext}`;
-      }
+      if (type.includes("svg")) { await writeFile(`public/n/${name}.svg`, buf); return `/n/${name}.svg`; }
+      if (type.includes("gif")) return await gifToVideo(buf, name);
       await sharp(buf).rotate().resize({ width: maxW, withoutEnlargement: true }).webp({ quality: 74 }).toFile(`public/n/${name}.webp`);
       return await variants(`/n/${name}.webp`);
     } catch (e) {
@@ -120,7 +134,7 @@ async function fetchPage() {
   return blocks;
 }
 
-async function fetchFeeds() {
+async function fetchFeeds(blocks) {
   if (!process.env.NOTION_TOKEN) { console.warn("NOTION_TOKEN missing: galleries will be empty"); return {}; }
   const notion = new Client({ auth: process.env.NOTION_TOKEN });
   const plain = (rt = []) => rt.map((t) => t.plain_text).join("");
@@ -167,9 +181,18 @@ async function fetchFeeds() {
   };
   const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
   const feeds = {};
-  for (const [blockId, { ds, date }] of Object.entries(FEEDS)) {
+  const dbs = Object.values(blocks).filter((b) => b.type === "collection_view" && b.collection_id);
+  for (const b of dbs) {
+    const blockId = b.id;
     try {
-      const res = await notion.dataSources.query({ data_source_id: ds, page_size: 100, sorts: [{ property: date, direction: "descending" }] });
+      const info = await notion.dataSources.retrieve({ data_source_id: b.collection_id });
+      const name = (info.title || []).map((t) => t.plain_text).join("") || info.name || "";
+      const kind = FEED_KINDS.find((k) => k.test.test(name));
+      if (!kind || feedPages.some((p) => p.slug === kind.slug)) continue; // only the first news/activities db
+      const date = Object.values(info.properties).find((p) => p.type === "date")?.name;
+      const res = await notion.dataSources.query({ data_source_id: b.collection_id, page_size: 100,
+        sorts: date ? [{ property: date, direction: "descending" }] : [{ timestamp: "created_time", direction: "descending" }] });
+      feedPages.push({ slug: kind.slug, block: blockId, title: kind.title });
       // shortcut: newest 100 rows only, paginate when a list grows past that
       const rows = res.results;
       feeds[blockId] = [];
@@ -203,10 +226,11 @@ async function fetchFeeds() {
 await mkdir("public/n", { recursive: true });
 await mkdir("src/data", { recursive: true });
 try {
-  const [blocks, feeds] = await Promise.all([fetchPage(), fetchFeeds()]);
+  const blocks = await fetchPage();
+  const feeds = await fetchFeeds(blocks);
   const rootKey = Object.keys(blocks).find((k) => k.replace(/-/g, "") === PAGE_ID);
   if (!blocks[rootKey]?.content?.length) throw new Error("root page has no content in worker data");
-  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds, images }));
+  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds, images, feedPages }));
   console.log(`saved ${Object.keys(blocks).length} blocks, feeds: ${Object.entries(feeds).map(([k, v]) => `${k.slice(0, 4)}=${v.length}`).join(" ")}`);
 } catch (e) {
   if (!existsSync(OUT)) throw e;

@@ -17,6 +17,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export const pageHref = (id: string) => `${SITE}/${norm(id)}`;
 
 export function href(url: string) {
+  const known = Object.keys(LOCAL).find((id) => url.replace(/-/g, "").includes(id));
+  if (known) return LOCAL[known]; // e.g. traffy.in.th/Activities-… -> /activities
   if (url.startsWith("/")) { // internal notion link like /3cb1…?pvs=…
     const m = url.match(/[0-9a-f]{32}/i);
     return m ? pageHref(m[0]) : `${SITE}${url}`;
@@ -70,11 +72,8 @@ export function embedSrc(u = "") {
   return u;
 }
 
-/** inline databases on the page that get their own searchable list page */
-export const FEED_PAGES = [
-  { slug: "news", block: "6301ee1b-cf19-8351-a73c-81672cc7236f", title: "ข่าวและสังคมออนไลน์" },
-  { slug: "activities", block: "b8b1ee1b-cf19-8223-8d49-81aa288a229c", title: "กิจกรรมและความก้าวหน้า" },
-];
+/** inline databases that got their own searchable list page (found by the fetch script) */
+export const FEED_PAGES: { slug: string; block: string; title: string }[] = (data as any).feedPages || [];
 export const feedPage = (blockId: string) => FEED_PAGES.find((p) => p.block === blockId);
 
 export const thDate = (d?: string | null) =>
@@ -86,6 +85,8 @@ export const thDate = (d?: string | null) =>
  * Upgrade: read them from the Homepage Sections database instead.
  */
 export const BUTTONS: Record<string, { label: string; href: string }> = {
+  "7df1ee1bcf198378b3c50110dcd5ad41": { label: "สำหรับประชาชน →", href: `${SITE}/42b1ee1bcf198006a697c17869363d55` },
+  "e171ee1bcf198206922281f3599503cc": { label: "สำหรับหน่วยงาน →", href: `${SITE}/42b1ee1bcf1980ed9275e546ef19f90e` },
   "eda1ee1bcf19831fa42a81d628cf504b": { label: "สำหรับประชาชน →", href: `${SITE}/9fc1ee1bcf198359a4c8813659469ee8` },
   "0cb1ee1bcf198361a6e181a8bbcf24a4": { label: "สำหรับหน่วยงาน →", href: `${SITE}/6781ee1bcf1982ba9875819bf7e6ffc0` },
 };
@@ -99,10 +100,3 @@ export const LOCAL: Record<string, string> = {
   "253430d4aa7b80858cede1d4e9fcb5cc": "/activities",
 };
 
-/*
- * shortcut: animated banners replace specific image blocks (Notion can't host a 70 MB GIF well).
- * The GIF was converted to a looping MP4 (≈3 MB). Upgrade: read a video URL from the image caption.
- */
-export const MEDIA: Record<string, { video: string; poster: string; ratio: number }> = {
-  "cc21ee1bcf1983ae9069014625df1bf8": { video: "/media/awards.mp4", poster: "/media/awards-poster.webp", ratio: 2 },
-};

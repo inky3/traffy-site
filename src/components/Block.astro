@@ -1,5 +1,5 @@
 ---
-import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, MEDIA, feedPage, type B } from "../lib/notion";
+import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, images, feedPage, type B } from "../lib/notion";
 import Card from "./Card.astro";
 import Embed from "./Embed.astro";
 import Img from "./Img.astro";
@@ -33,13 +33,13 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 )}
 {b.type === "toggle" && <details class="n-toggle"><summary set:html={rich(t)} />{kids.map((g) => g.items.map((c) => <Astro.self b={c} />))}</details>}
 {b.type === "to_do" && <label class="n-todo"><input type="checkbox" checked={b.properties?.checked?.[0]?.[0] === "Yes"} disabled /> <span set:html={rich(t)} /></label>}
-{b.type === "image" && MEDIA[id] && (
+{b.type === "image" && b._img && images[b._img]?.video && (
   <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
-    <video class="n-video" data-src={MEDIA[id].video} poster={MEDIA[id].poster} muted loop playsinline preload="none"
-      style={`aspect-ratio:${MEDIA[id].ratio}`} aria-label={plain(b.properties?.caption) || "Awards & Achievements"}></video>
+    <video class="n-video" data-src={images[b._img].video} poster={b._img} width={images[b._img].w} height={images[b._img].h}
+      muted loop playsinline preload="none" aria-label={plain(b.properties?.caption) || "ภาพเคลื่อนไหว"}></video>
   </figure>
 )}
-{b.type === "image" && b._img && !MEDIA[id] && (
+{b.type === "image" && b._img && !images[b._img]?.video && (
   <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
     {f.image_hyperlink
       ? <a href={href(f.image_hyperlink)} aria-label={linkName}><Img src={b._img} alt={linkName} sizes={imgSizes} /></a>
@@ -49,6 +49,19 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 )}
 {(b.type === "video" || b.type === "embed") && (
   <Embed e={b._embed} url={b._embed ? undefined : (f.display_source || b.properties?.source?.[0]?.[0])} height={b.type === "embed" ? f.block_height : undefined} />
+)}
+{b.type === "table" && (
+  <div class="n-table-wrap"><table class="n-table">
+    {(b.content || []).map((rid: string, ri: number) => {
+      const row = get(rid);
+      const cols: string[] = f.table_block_column_order || Object.keys(row?.properties || {});
+      return <tr>{cols.map((c, ci) => {
+        const html = rich(row?.properties?.[c]);
+        return (f.table_block_column_header && ri === 0) || (f.table_block_row_header && ci === 0)
+          ? <th set:html={html} /> : <td set:html={html} />;
+      })}</tr>;
+    })}
+  </table></div>
 )}
 {b.type === "bookmark" && <a class="n-bookmark" href={b.properties?.link?.[0]?.[0]}>{plain(t) || b.properties?.link?.[0]?.[0]}</a>}
 {b.type === "page" && (

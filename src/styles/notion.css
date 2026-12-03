@@ -314,3 +314,16 @@ figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px; }
   .n-db-head { flex-wrap: wrap; row-gap: 4px; }
   .n-db-more { margin-left: 0; width: 100%; padding-left: 0; }
 }
+
+/* simple tables (e.g. 30 problem types) */
+.n-table-wrap { overflow-x: auto; margin: 6px 0; }
+.n-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.n-table td, .n-table th { border: 1px solid var(--divider); padding: 7px 9px; text-align: left; vertical-align: top; }
+.n-table th { background: var(--gray-bg); font-weight: 600; }
+@media (max-width: 760px) {
+  .n-table { font-size: 13px; min-width: 640px; } /* scrolls sideways instead of squashing */
+}
+/* callouts that hold headings/columns (Notion "card" sections) */
+.n-callout > div { min-width: 0; flex: 1; }
+.n-callout .n-h2 { margin-top: 0; }
+.n-callout .n-columns { gap: 16px; }
