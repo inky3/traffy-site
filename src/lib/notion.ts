@@ -4,6 +4,7 @@ export type B = Record<string, any>;
 export const blocks: Record<string, B> = data.blocks as any;
 export const feeds: Record<string, any[]> = (data as any).feeds || {};
 export const SITE: string = data.site;
+export const images: Record<string, { w: number; h: number; set: [string, number][] }> = (data as any).images || {};
 
 const norm = (id: string) => id.replace(/-/g, "");
 const byNorm = new Map(Object.keys(blocks).map((k) => [norm(k), blocks[k]]));

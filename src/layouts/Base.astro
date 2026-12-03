@@ -20,18 +20,21 @@ const { title, description, image, full, lcp } = Astro.props;
   <script is:inline>
     try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
   </script>
-  <!-- Vercel Web Analytics: page views per page (turn on under Analytics in the Vercel project) -->
-  <script is:inline defer src="/_vercel/insights/script.js"></script>
+  {import.meta.env.PUBLIC_ANALYTICS === "1" && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 </head>
 <body class={full ? "full" : ""}>
   <div class="n-progress" aria-hidden="true"></div>
   <header class="n-topbar">
     <a class="n-crumb" href="/"><img src="/icon.png" alt="" width="20" height="20" /><span>Traffy Fondue</span></a>
     <div class="n-topactions">
-      <button class="n-topghost" data-share-page><span data-i18n="share">แชร์</span></button>
-      <button class="n-topghost n-theme" aria-label="โหมดมืด / Dark mode">◐</button>
-      <button class="n-topghost n-lang" aria-label="Switch language">EN</button>
-      <a class="n-topbtn" href="https://lin.ee/pRPBNq2" data-i18n="report">แจ้งปัญหา</a>
+      <button class="n-topghost n-icon-btn" data-share-page aria-label="แชร์" title="แชร์">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.5 5 8 1.5 11.5 5M3 9.5V14h10V9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button class="n-topghost n-icon-btn n-theme" aria-label="โหมดมืด" title="โหมดมืด">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" /></svg>
+      </button>
+      <button class="n-topghost n-lang" title="ภาษา / Language">EN</button>
+      <a class="n-topbtn" href="https://lin.ee/pRPBNq2"><span data-i18n="report">แจ้งปัญหา</span></a>
     </div>
   </header>
 

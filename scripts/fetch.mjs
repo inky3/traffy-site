@@ -21,6 +21,23 @@ const OUT = "src/data/notion.json";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** path -> { w, h, set: [[path, width], ...] } so pages can use width/height + srcset */
+const images = {};
+const WIDTHS = [480, 960];
+async function variants(path) {
+  const file = `public${path}`;
+  const { width: w, height: h } = await sharp(file).metadata();
+  const set = [];
+  for (const vw of WIDTHS) if (vw < w) {
+    const out = path.replace(".webp", `-${vw}.webp`);
+    await sharp(file).resize({ width: vw }).webp({ quality: 72 }).toFile(`public${out}`);
+    set.push([out, vw]);
+  }
+  set.push([path, w]);
+  images[path] = { w, h, set };
+  return path;
+}
+
 /** download once, shrink to <= maxW and convert to WebP; returns a local path (remote URL if it fails) */
 const seen = new Map();
 async function saveImage(url, maxW = 1600) {
@@ -40,7 +57,7 @@ async function saveImage(url, maxW = 1600) {
         return `/n/${name}.${ext}`;
       }
       await sharp(buf).rotate().resize({ width: maxW, withoutEnlargement: true }).webp({ quality: 74 }).toFile(`public/n/${name}.webp`);
-      return `/n/${name}.webp`;
+      return await variants(`/n/${name}.webp`);
     } catch (e) {
       console.warn("image kept remote:", url.slice(0, 80), e.message);
       return url;
@@ -146,7 +163,7 @@ async function fetchFeeds() {
     if (!src?.startsWith("/n/") || !src.endsWith(".webp")) return src;
     const out = src.replace(".webp", "-t.webp");
     await sharp(`public${src}`).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70 }).toFile(`public${out}`);
-    return out;
+    return await variants(out);
   };
   const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
   const feeds = {};
@@ -189,7 +206,7 @@ try {
   const [blocks, feeds] = await Promise.all([fetchPage(), fetchFeeds()]);
   const rootKey = Object.keys(blocks).find((k) => k.replace(/-/g, "") === PAGE_ID);
   if (!blocks[rootKey]?.content?.length) throw new Error("root page has no content in worker data");
-  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds }));
+  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds, images }));
   console.log(`saved ${Object.keys(blocks).length} blocks, feeds: ${Object.entries(feeds).map(([k, v]) => `${k.slice(0, 4)}=${v.length}`).join(" ")}`);
 } catch (e) {
   if (!existsSync(OUT)) throw e;

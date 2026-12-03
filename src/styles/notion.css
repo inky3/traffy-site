@@ -274,3 +274,43 @@ figcaption { font-size: 14px; color: var(--muted); padding: 6px 2px; }
 .n-item-rule { margin: 20px 0 12px; }
 
 .n-video { width: 100%; height: auto; display: block; border-radius: 2px; background: var(--gray-bg); }
+
+/* ---------- top bar: one line on every screen ---------- */
+.n-topbar { gap: 8px; }
+.n-crumb { min-width: 0; white-space: nowrap; }
+.n-crumb span { overflow: hidden; text-overflow: ellipsis; }
+.n-topactions { flex: none; }
+.n-icon-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+.n-icon-btn svg { width: 16px; height: 16px; }
+.n-lang { width: 34px; height: 32px; padding: 0; }
+.n-topbtn { white-space: nowrap; background: rgb(11, 107, 203); } /* darker blue: 4.5:1 contrast for white text */
+.n-topbtn:hover { background: rgb(9, 92, 176); }
+@media (max-width: 760px) {
+  .n-topbar { padding: 0 8px; }
+  .n-crumb { font-weight: 600; }
+  .n-topactions { gap: 0; }
+  .n-topbtn { padding: 5px 10px; font-size: 13px; }
+}
+@media (max-width: 380px) { .n-crumb span { display: none; } }
+.n-topghost[data-share-page]::before { content: none !important; }
+
+/* ---------- cards ---------- */
+.n-card-cover.empty { display: grid; place-items: center; background: linear-gradient(135deg, var(--gray-bg), var(--hover)); }
+.n-card-noimg { width: 44px; height: 44px; border-radius: 10px; opacity: .55; filter: grayscale(.3); }
+.n-card-cover img:not(.n-card-noimg) { width: 100%; height: 100%; object-fit: cover; }
+
+/* phones: news & activities become a compact list (thumbnail left, text right) */
+@media (max-width: 760px) {
+  .n-gallery { grid-template-columns: 1fr; gap: 10px; }
+  .n-card { flex-direction: row; align-items: stretch; border-radius: 12px; }
+  .n-card-cover { width: 112px; flex: none; aspect-ratio: auto; min-height: 112px; border-bottom: 0; border-right: 1px solid rgba(55, 53, 47, .09); }
+  .n-card-body { padding: 10px 12px; gap: 6px; min-width: 0; flex: 1; }
+  .n-card-title { font-size: 14px; -webkit-line-clamp: 2; line-height: 1.4; }
+  .n-card-prop:not(:has(.n-pill)) { display: none; } /* source line: too long for the list view */
+  .n-card-prop { flex-wrap: nowrap; overflow: hidden; }
+  .n-card-foot { margin-top: auto; }
+  .n-new { top: 6px; left: 6px; font-size: 10px; padding: 1px 6px; }
+  .n-card-noimg { width: 32px; height: 32px; }
+  .n-db-head { flex-wrap: wrap; row-gap: 4px; }
+  .n-db-more { margin-left: 0; width: 100%; padding-left: 0; }
+}

@@ -1,6 +1,7 @@
 ---
 // Renders a news/activity page body fetched with the official Notion API.
 import Embed from "./Embed.astro";
+import Img from "./Img.astro";
 interface Props { nodes: any[] }
 const { nodes = [] } = Astro.props;
 
@@ -35,7 +36,7 @@ const h = (n: any) => (n.icons ? n.icons.map(icon).join("") + " " : "") + (n.htm
   n.type === "ol" ? <ol class="n-list">{n.items.map((li: any) => <li><span set:html={li.html} />{li.children && <Astro.self nodes={li.children} />}</li>)}</ol> :
   n.type === "toggle" ? <details class="n-toggle"><summary set:html={n.html} />{n.children && <Astro.self nodes={n.children} />}</details> :
   n.type === "to_do" ? <label class="n-todo"><input type="checkbox" checked={n.checked} disabled /> <span set:html={n.html} /></label> :
-  n.type === "image" && n.src ? <figure class="n-image"><img src={n.src} alt="" loading="lazy" decoding="async" class="n-zoomable" />{n.caption && <figcaption set:html={n.caption} />}</figure> :
+  n.type === "image" && n.src ? <figure class="n-image"><Img src={n.src} sizes="(max-width: 760px) 100vw, 760px" class="n-zoomable" />{n.caption && <figcaption set:html={n.caption} />}</figure> :
   n.type === "embed" ? <Embed e={n.embed} /> :
   n.type === "column_list" ? <div class="n-columns">{(n.children || []).map((c: any) => <div class="n-column" style="flex:1 1 0"><Astro.self nodes={c.children || []} /></div>)}</div> :
   null

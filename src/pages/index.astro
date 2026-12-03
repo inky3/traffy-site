@@ -2,14 +2,15 @@
 import Base from "../layouts/Base.astro";
 import Block from "../components/Block.astro";
 import { root, groups, plain, rich } from "../lib/notion";
+import Img from "../components/Img.astro";
 
 const f = root.format || {};
 const title = plain(root.properties?.title) || "Traffy Fondue";
 const emojiIcon = f.page_icon && /^\p{Extended_Pictographic}/u.test(f.page_icon) ? f.page_icon : null;
 const description = "Traffy Fondue แพลตฟอร์มรับแจ้งปัญหาเมือง เจอปัญหาเมือง แจ้งง่าย ตามได้จริง พัฒนาโดย สวทช.";
 ---
-<Base title="Traffy Fondue – เจอปัญหาเมือง แจ้งง่าย ตามได้จริง" description={description} image={root._cover} lcp={root._cover} full={f.page_full_width}>
-  {root._cover && <div class="n-cover"><img src={root._cover} alt="" fetchpriority="high" style={`object-position:center ${(1 - (f.page_cover_position ?? 0.5)) * 100}%`} /></div>}
+<Base title="Traffy Fondue – เจอปัญหาเมือง แจ้งง่าย ตามได้จริง" description={description} image={root._cover} full={f.page_full_width}>
+  {root._cover && <div class="n-cover"><Img src={root._cover} eager sizes="100vw" style={`object-position:center ${(1 - (f.page_cover_position ?? 0.5)) * 100}%`} /></div>}
   <main class:list={["n-page", { "no-cover": !root._cover }]}>
     {(root._icon || emojiIcon) && (root._icon ? <img class="n-icon" src={root._icon} alt="" width="78" height="78" /> : <div class="n-icon n-icon-emoji">{emojiIcon}</div>)}
     <h1 class="n-title">{title}</h1>

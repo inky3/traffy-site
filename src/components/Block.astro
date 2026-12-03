@@ -2,6 +2,7 @@
 import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, MEDIA, feedPage, type B } from "../lib/notion";
 import Card from "./Card.astro";
 import Embed from "./Embed.astro";
+import Img from "./Img.astro";
 interface Props { b: B }
 const { b } = Astro.props;
 const f = b.format || {};
@@ -11,6 +12,8 @@ const id = b.id.replace(/-/g, "");
 const width = f.block_width && !f.block_full_width ? `${f.block_width}px` : undefined;
 const align = f.block_alignment === "right" ? "margin-left:auto" : f.block_alignment === "center" ? "margin:0 auto" : "";
 const color = f.block_color ? `c-${f.block_color}` : "";
+const imgSizes = `(max-width: 760px) 100vw, ${Math.min(Math.round(f.block_width || 1000), 1000)}px`;
+const linkName = f.image_hyperlink ? (plain(b.properties?.caption) || plain(get((f.image_hyperlink.match(/[0-9a-f]{32}/i) || [""])[0])?.properties?.title) || "เปิดลิงก์") : "";
 const feed = feeds[b.id];
 const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
 const fp = feedPage(b.id);
@@ -39,8 +42,8 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 {b.type === "image" && b._img && !MEDIA[id] && (
   <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
     {f.image_hyperlink
-      ? <a href={href(f.image_hyperlink)}><img src={b._img} alt={plain(b.properties?.caption)} loading="lazy" decoding="async" /></a>
-      : <img src={b._img} alt={plain(b.properties?.caption)} loading="lazy" decoding="async" class="n-zoomable" />}
+      ? <a href={href(f.image_hyperlink)} aria-label={linkName}><Img src={b._img} alt={linkName} sizes={imgSizes} /></a>
+      : <Img src={b._img} alt={plain(b.properties?.caption)} sizes={imgSizes} class="n-zoomable" />}
     {b.properties?.caption && <figcaption set:html={rich(b.properties.caption)} />}
   </figure>
 )}
