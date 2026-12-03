@@ -16,12 +16,17 @@ const description = (r.source ? `${r.source} · ` : "") + `${page.title} – Tra
     <article class="n-item">
       <nav class="n-breadcrumb"><a href={`/${page.slug}`} data-i18n={page.slug}>{page.title}</a></nav>
       <h1 class="n-title n-item-title">{r.title}</h1>
-      <div class="n-props">
-        {r.date && <div class="n-prop"><span class="n-prop-k">วันที่</span><span>{thDate(r.date)}</span></div>}
-        {r.tags.length > 0 && <div class="n-prop"><span class="n-prop-k">ประเภท</span><span>{r.tags.map((t: any) => <span class={`n-pill n-${t.color}`}>{t.name}</span>)}</span></div>}
-        {r.source && <div class="n-prop"><span class="n-prop-k">ที่มา</span><span>{r.source}</span></div>}
-        {r.url && <div class="n-prop"><span class="n-prop-k">ต้นฉบับ</span><a class="n-link" href={r.url}>ดูโพสต์ต้นฉบับ ↗</a></div>}
+      <div class="n-meta">
+        {r.tags.map((t: any) => <span class={`n-pill n-${t.color}`}>{t.name}</span>)}
+        {r.date && <span class="n-meta-date">{thDate(r.date)}</span>}
       </div>
+      {(r.source || r.url) && (
+        <div class="n-source">
+          {r.source && <span class="n-source-name"><span class="n-source-dot" aria-hidden="true"></span>{r.source}</span>}
+          {r.url && <a class="n-source-btn" href={r.url}>ดูโพสต์ต้นฉบับ <span aria-hidden="true">↗</span></a>}
+        </div>
+      )}
+      <hr class="n-divider n-item-rule" />
       <ItemBody nodes={r.content || []} />
     </article>
   </main>

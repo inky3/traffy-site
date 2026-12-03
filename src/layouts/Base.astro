@@ -38,7 +38,7 @@ const { title, description, image, full, lcp } = Astro.props;
   <slot />
 
   <button class="n-totop" aria-label="กลับขึ้นด้านบน">↑</button>
-  <div class="n-lightbox" role="dialog" aria-modal="true" aria-label="ภาพขยาย" hidden><img alt="" /><button aria-label="ปิด">×</button></div>
+  <dialog class="n-lightbox" aria-label="ภาพขยาย"><img alt="" /><button aria-label="ปิด">×</button></dialog>
   <div class="n-toast" role="status" aria-live="polite" hidden></div>
   <dialog class="n-overlay" aria-label="รายละเอียด">
     <div class="n-overlay-bar">
@@ -51,7 +51,7 @@ const { title, description, image, full, lcp } = Astro.props;
   <script>
     // Extras a Notion site can't do. Plain JS, no framework.
     const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-    const bar = $(".n-progress"), top = $(".n-totop"), box = $(".n-lightbox"), toast = $(".n-toast");
+    const bar = $(".n-progress"), top = $(".n-totop"), box = $<HTMLDialogElement>(".n-lightbox"), toast = $(".n-toast");
 
     /* reading progress + back to top */
     const onScroll = () => {
@@ -84,6 +84,19 @@ const { title, description, image, full, lcp } = Astro.props;
     if (lang === "en") setLang("en");
     $(".n-lang").onclick = () => setLang(document.documentElement.lang === "en" ? "th" : "en");
     (window as any).__t = (k: string) => (document.documentElement.lang === "en" ? EN : TH)[k] || k;
+
+    /* scroll reveal: blocks fade/slide in as they enter the screen */
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    const watch = (root: ParentNode) => root.querySelectorAll<HTMLElement>(".n-page > :not(.n-title):not(.n-icon):not(.n-breadcrumb), .n-column > *, .n-gallery > .n-card")
+      .forEach((el) => {
+        if (el.closest(".n-overlay")) return;
+        const i = el.parentElement?.classList.contains("n-gallery") ? [...el.parentElement.children].indexOf(el) % 4 : 0;
+        el.style.setProperty("--d", `${i * 80}ms`);
+        el.classList.add("rv"); io.observe(el);
+      });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watch(document);
 
     /* dark mode: follows the device until the visitor picks one */
     $(".n-theme").onclick = () => {
@@ -158,10 +171,11 @@ const { title, description, image, full, lcp } = Astro.props;
       if (s) { e.preventDefault(); share(s.dataset.share!, s.dataset.title || document.title); return; }
       if (t.closest("[data-share-page]")) { share(location.href, document.title); return; }
       const img = t.closest<HTMLImageElement>("img.n-zoomable");
-      if (img) { box.querySelector("img")!.src = img.currentSrc || img.src; box.hidden = false; }
-      else if (t.closest(".n-lightbox")) box.hidden = true;
+      if (img) { box.querySelector("img")!.src = img.currentSrc || img.src; box.showModal(); }
+      else if (t.closest(".n-lightbox")) box.close();
     });
-    addEventListener("keydown", (e) => { if (e.key === "Escape") box.hidden = true; });
+    // Esc on the lightbox only closes the lightbox, not the overlay under it
+    box.addEventListener("cancel", (e) => { e.preventDefault(); box.close(); });
     void home;
   </script>
 </body>
