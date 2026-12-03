@@ -126,6 +126,19 @@ async function fetchPage() {
     if (v?.type || v?.name) blocks[id] = v;
     if (!SPACE && rec?.spaceId) SPACE = rec.spaceId;
   }
+  // the worker often leaves out table rows: load them from the official API in worker shape
+  for (const t of Object.values(blocks).filter((b) => b.type === "table")) {
+    if (!official || (t.content || []).every((id) => blocks[id])) continue;
+    try {
+      const rows = (await official.blocks.children.list({ block_id: t.id, page_size: 100 })).results;
+      const cols = rows[0]?.table_row.cells.map((_, i) => `c${i}`) || [];
+      t.format = { ...t.format, table_block_column_order: cols,
+        table_block_column_header: t.format?.table_block_column_header, table_block_row_header: t.format?.table_block_row_header };
+      t.content = rows.map((r) => r.id);
+      for (const r of rows) blocks[r.id] = { id: r.id, type: "table_row",
+        properties: Object.fromEntries(r.table_row.cells.map((cell, i) => [`c${i}`, [[cell.map((x) => x.plain_text).join("")]]])) };
+    } catch (e) { console.warn("table rows failed", t.id, e.message); }
+  }
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
     if (b.type === "image") {
