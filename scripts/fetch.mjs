@@ -270,7 +270,7 @@ async function fetchFeeds(blocks) {
       const date = Object.values(info.properties).find((p) => p.type === "date")?.name;
       const res = await notion.dataSources.query({ data_source_id: dsId, page_size: 100,
         sorts: date ? [{ property: date, direction: "descending" }] : [{ timestamp: "created_time", direction: "descending" }] });
-      feedPages.push({ slug: kind.slug, block: blockId, title: kind.title });
+      feedPages.push({ slug: kind.slug, block: blockId, title: kind.title, ds: dsId });
       // shortcut: newest 100 rows only, paginate when a list grows past that
       const rows = res.results;
       feeds[blockId] = [];
@@ -303,15 +303,20 @@ async function fetchFeeds(blocks) {
 
 await mkdir("public/n", { recursive: true });
 await mkdir("src/data", { recursive: true });
+const started = new Date().toISOString(); // edits made while fetching still count as "newer" next time
 try {
   const blocks = await fetchPage();
   const feeds = await fetchFeeds(blocks);
   const rootKey = Object.keys(blocks).find((k) => k.replace(/-/g, "") === PAGE_ID);
   if (!blocks[rootKey]?.content?.length) throw new Error("root page has no content in worker data");
-  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: new Date().toISOString(), blocks, feeds, images, feedPages }));
+  await writeFile(OUT, JSON.stringify({ pageId: PAGE_ID, site: SITE, fetchedAt: started, blocks, feeds, images, feedPages }));
   console.log(`saved ${Object.keys(blocks).length} blocks, feeds: ${Object.entries(feeds).map(([k, v]) => `${k.slice(0, 4)}=${v.length}`).join(" ")}`);
 } catch (e) {
   if (!existsSync(OUT)) throw e;
   console.warn("fetch failed, building from saved data:", e.message);
   JSON.parse(await readFile(OUT, "utf8")); // validate
 }
+
+// tells scripts/check-notion.mjs what this build contains, so it only rebuilds when Notion changed
+const saved = JSON.parse(await readFile(OUT, "utf8"));
+await writeFile("public/version.json", JSON.stringify({ fetchedAt: saved.fetchedAt, pageId: saved.pageId, dataSources: (saved.feedPages || []).map((p) => p.ds).filter(Boolean) }));
