@@ -1,0 +1,53 @@
+---
+// /news and /activities: every item with instant search + tag filter (Notion sites can't do this)
+import Base from "../layouts/Base.astro";
+import Card from "../components/Card.astro";
+import { feeds, FEED_PAGES } from "../lib/notion";
+
+export function getStaticPaths() {
+  return FEED_PAGES.map((p) => ({ params: { feed: p.slug }, props: { page: p } }));
+}
+const { page } = Astro.props;
+const items = feeds[page.block] || [];
+const tags = [...new Map(items.flatMap((r: any) => r.tags).map((t: any) => [t.name, t])).values()] as any[];
+---
+<Base title={`${page.title} – Traffy Fondue`} description={`${page.title} ล่าสุดจาก Traffy Fondue`}>
+  <main class="n-page no-cover">
+    <nav class="n-breadcrumb"><a href="/" data-i18n="back">กลับหน้าแรก</a></nav>
+    <h1 class="n-title" data-i18n={page.slug}>{page.title}</h1>
+
+    <div class="n-filter" role="search">
+      <input type="search" class="n-search" placeholder="ค้นหา…" data-i18n-ph="search" aria-label="ค้นหา" />
+      <div class="n-chips">
+        <button class="n-chip on" data-tag="" data-i18n="all">ทั้งหมด</button>
+        {tags.map((t) => <button class={`n-chip n-${t.color}`} data-tag={t.name}>{t.name}</button>)}
+      </div>
+      <p class="n-muted n-count"><span>{items.length}</span> <span data-i18n="results">รายการ</span></p>
+    </div>
+
+    <div class="n-gallery">{items.map((r: any) => <Card r={r} />)}</div>
+    <p class="n-muted n-none" hidden data-i18n="empty">ไม่พบรายการที่ค้นหา</p>
+  </main>
+</Base>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>(".n-search")!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".n-chip")];
+  const cards = [...document.querySelectorAll<HTMLElement>(".n-gallery .n-card")];
+  const count = document.querySelector(".n-count span")!;
+  const none = document.querySelector<HTMLElement>(".n-none")!;
+  let tag = "";
+  const apply = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const c of cards) {
+      const ok = words.every((w) => c.dataset.title!.includes(w)) && (!tag || c.dataset.tags!.split("|").includes(tag));
+      c.hidden = !ok; if (ok) n++;
+    }
+    count.textContent = String(n); none.hidden = n > 0;
+  };
+  q.addEventListener("input", apply);
+  chips.forEach((b) => (b.onclick = () => { tag = b.dataset.tag!; chips.forEach((x) => x.classList.toggle("on", x === b)); apply(); }));
+  // ?q= deep link
+  const p = new URLSearchParams(location.search).get("q"); if (p) { q.value = p; apply(); }
+</script>

@@ -1,5 +1,6 @@
 ---
-import { get, groups, rich, plain, pageHref, href, embedSrc, feeds, thDate, BUTTONS, ALIASES, type B } from "../lib/notion";
+import { get, groups, rich, plain, pageHref, href, embedSrc, feeds, BUTTONS, ALIASES, LOCAL, feedPage, type B } from "../lib/notion";
+import Card from "./Card.astro";
 interface Props { b: B }
 const { b } = Astro.props;
 const f = b.format || {};
@@ -11,6 +12,8 @@ const align = f.block_alignment === "right" ? "margin-left:auto" : f.block_align
 const color = f.block_color ? `c-${f.block_color}` : "";
 const feed = feeds[b.id];
 const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
+const fp = feedPage(b.id);
+const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 ---
 {b.type === "text" && (t ? <p class={`n-text ${color}`} set:html={rich(t)} /> : <p class="n-text n-empty" />)}
 {b.type === "header" && <h2 id={`h-${id}`} class={`n-h1 ${color}`} set:html={rich(t)} />}
@@ -47,8 +50,8 @@ const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
   </a>
 )}
 {b.type === "alias" && (
-  <a class="n-pagelink" href={pageHref(f.alias_pointer?.id || "")}>
-    <span class="n-pageicon">↗</span><span class="n-pagetitle">{ALIASES[(f.alias_pointer?.id || "").replace(/-/g, "")] || "ลิงก์"}</span>
+  <a class="n-pagelink" href={LOCAL[aliasId] || pageHref(aliasId)}>
+    <span class="n-pageicon">↗</span><span class="n-pagetitle" data-i18n={LOCAL[aliasId] ? "seeAll" : undefined}>{ALIASES[aliasId] || "ลิงก์"}</span>
   </a>
 )}
 {b.type === "button" && BUTTONS[id] && <a class="n-button" href={BUTTONS[id].href}>{BUTTONS[id].label}</a>}
@@ -68,21 +71,10 @@ const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
     <div class="n-db-head">
       <span class="n-db-title">{plain(db?.name) || "ฐานข้อมูล"}</span>
       <span class="n-db-view">▦ Gallery</span>
+      {fp && <a class="n-db-more" href={`/${fp.slug}`}><span data-i18n="seeAll">ดูทั้งหมด</span> · <span data-i18n="search">ค้นหา…</span></a>}
     </div>
     {feed?.length ? (
-      <div class="n-gallery">
-        {feed.slice(0, 4).map((r) => (
-          <a class="n-card" href={pageHref(r.id)}>
-            <div class="n-card-cover">{r.cover && <img src={r.cover} alt="" loading="lazy" decoding="async" />}</div>
-            <div class="n-card-body">
-              <div class="n-card-title">{r.title}</div>
-              {r.tags.length > 0 && <div class="n-card-prop">{r.tags.map((tg: any) => <span class={`n-pill n-${tg.color}`}>{tg.name}</span>)}</div>}
-              {r.source && <div class="n-card-prop n-muted">{r.source}</div>}
-              {r.date && <div class="n-card-prop n-muted">{thDate(r.date)}</div>}
-            </div>
-          </a>
-        ))}
-      </div>
+      <div class="n-gallery">{feed.slice(0, 4).map((r) => <Card r={r} />)}</div>
     ) : <p class="n-muted">{feed ? "ยังไม่มีรายการ" : "ยังไม่มีข้อมูล (ต้องตั้ง NOTION_TOKEN ให้ Preview ใน Vercel)"}</p>}
   </div>
 )}

@@ -1,33 +1,14 @@
 ---
-import "../styles/notion.css";
+import Base from "../layouts/Base.astro";
 import Block from "../components/Block.astro";
-import { root, groups, plain, rich, SITE } from "../lib/notion";
+import { root, groups, plain, rich } from "../lib/notion";
 
 const f = root.format || {};
 const title = plain(root.properties?.title) || "Traffy Fondue";
 const emojiIcon = f.page_icon && /^\p{Extended_Pictographic}/u.test(f.page_icon) ? f.page_icon : null;
 const description = "Traffy Fondue แพลตฟอร์มรับแจ้งปัญหาเมือง เจอปัญหาเมือง แจ้งง่าย ตามได้จริง พัฒนาโดย สวทช.";
 ---
-<!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Traffy Fondue – เจอปัญหาเมือง แจ้งง่าย ตามได้จริง</title>
-  <meta name="description" content={description} />
-  <meta property="og:title" content="Traffy Fondue" />
-  <meta property="og:description" content={description} />
-  {root._cover && <meta property="og:image" content={root._cover} />}
-  <link rel="icon" href="/icon.png" />
-  {root._cover && <link rel="preload" as="image" href={root._cover} fetchpriority="high" />}
-</head>
-<body class={f.page_full_width ? "full" : ""}>
-  <div class="n-progress" aria-hidden="true"></div>
-  <header class="n-topbar">
-    <a class="n-crumb" href="/"><img src="/icon.png" alt="" width="20" height="20" /><span>Traffy Fondue</span></a>
-    <a class="n-topbtn" href="https://lin.ee/pRPBNq2">แจ้งปัญหา</a>
-  </header>
-
+<Base title="Traffy Fondue – เจอปัญหาเมือง แจ้งง่าย ตามได้จริง" description={description} image={root._cover} lcp={root._cover} full={f.page_full_width}>
   {root._cover && <div class="n-cover"><img src={root._cover} alt="" fetchpriority="high" style={`object-position:center ${(1 - (f.page_cover_position ?? 0.5)) * 100}%`} /></div>}
   <main class:list={["n-page", { "no-cover": !root._cover }]}>
     {(root._icon || emojiIcon) && (root._icon ? <img class="n-icon" src={root._icon} alt="" width="78" height="78" /> : <div class="n-icon n-icon-emoji">{emojiIcon}</div>)}
@@ -36,29 +17,4 @@ const description = "Traffy Fondue แพลตฟอร์มรับแจ้
       g.kind === "ul" ? <ul class="n-list">{g.items.map((c) => <li set:html={rich(c.properties?.title)} />)}</ul>
       : <ol class="n-list">{g.items.map((c) => <li set:html={rich(c.properties?.title)} />)}</ol>)}
   </main>
-
-  <button class="n-totop" aria-label="กลับขึ้นด้านบน">↑</button>
-  <div class="n-lightbox" role="dialog" aria-modal="true" aria-label="ภาพขยาย" hidden><img alt="" /><button aria-label="ปิด">×</button></div>
-
-  <script>
-    // Extras a Notion site can't do: reading progress, back-to-top, click-to-zoom.
-    const bar = document.querySelector<HTMLElement>(".n-progress")!;
-    const top = document.querySelector<HTMLElement>(".n-totop")!;
-    const box = document.querySelector<HTMLElement>(".n-lightbox")!;
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      const p = h > 0 ? scrollY / h : 0;
-      bar.style.transform = `scaleX(${p})`;
-      top.classList.toggle("show", p > 0.15);
-    };
-    addEventListener("scroll", onScroll, { passive: true }); onScroll();
-    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
-    document.addEventListener("click", (e) => {
-      const img = (e.target as HTMLElement).closest<HTMLImageElement>("img.n-zoomable");
-      if (img) { box.querySelector("img")!.src = img.currentSrc || img.src; box.hidden = false; }
-      else if ((e.target as HTMLElement).closest(".n-lightbox")) box.hidden = true;
-    });
-    addEventListener("keydown", (e) => { if (e.key === "Escape") box.hidden = true; });
-  </script>
-</body>
-</html>
+</Base>

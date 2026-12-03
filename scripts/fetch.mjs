@@ -86,8 +86,12 @@ async function fetchFeeds() {
   const feeds = {};
   for (const [blockId, { ds, date }] of Object.entries(FEEDS)) {
     try {
-      const res = await notion.dataSources.query({ data_source_id: ds, page_size: 8, sorts: [{ property: date, direction: "descending" }] });
-      feeds[blockId] = await Promise.all(res.results.map(async (r) => {
+      const res = await notion.dataSources.query({ data_source_id: ds, page_size: 100, sorts: [{ property: date, direction: "descending" }] });
+      // shortcut: newest 100 rows only, paginate when a list grows past that
+      const rows = res.results;
+      feeds[blockId] = [];
+      for (let i = 0; i < rows.length; i += 3) { // 3 at a time: Notion allows ~3 requests/second
+        feeds[blockId].push(...await Promise.all(rows.slice(i, i + 3).map(async (r) => {
         const props = Object.entries(r.properties);
         let cover = file(r.cover);
         if (!cover) { // first picture inside the page
@@ -104,8 +108,9 @@ async function fetchFeeds() {
           source: plain(props.find(([n, p]) => n === "ที่มา" && p.type === "rich_text")?.[1].rich_text),
           cover: await saveImage(cover),
         };
-      }));
-      await sleep(350); // stay under Notion's rate limit
+        })));
+        await sleep(1000);
+      }
     } catch (e) {
       console.warn("feed failed", blockId, e.message);
       feeds[blockId] = [];

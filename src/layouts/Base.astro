@@ -1,0 +1,92 @@
+---
+import "../styles/notion.css";
+interface Props { title: string; description: string; image?: string; full?: boolean; lcp?: string }
+const { title, description, image, full, lcp } = Astro.props;
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {image && <meta property="og:image" content={image} />}
+  <link rel="icon" href="/icon.png" />
+  {lcp && <link rel="preload" as="image" href={lcp} fetchpriority="high" />}
+</head>
+<body class={full ? "full" : ""}>
+  <div class="n-progress" aria-hidden="true"></div>
+  <header class="n-topbar">
+    <a class="n-crumb" href="/"><img src="/icon.png" alt="" width="20" height="20" /><span>Traffy Fondue</span></a>
+    <div class="n-topactions">
+      <button class="n-topghost" data-share-page><span data-i18n="share">แชร์</span></button>
+      <button class="n-topghost n-lang" aria-label="Switch language">EN</button>
+      <a class="n-topbtn" href="https://lin.ee/pRPBNq2" data-i18n="report">แจ้งปัญหา</a>
+    </div>
+  </header>
+
+  <slot />
+
+  <button class="n-totop" aria-label="กลับขึ้นด้านบน">↑</button>
+  <div class="n-lightbox" role="dialog" aria-modal="true" aria-label="ภาพขยาย" hidden><img alt="" /><button aria-label="ปิด">×</button></div>
+  <div class="n-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // Extras a Notion site can't do. Plain JS, no framework.
+    const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+    const bar = $(".n-progress"), top = $(".n-totop"), box = $(".n-lightbox"), toast = $(".n-toast");
+
+    /* reading progress + back to top */
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      const p = h > 0 ? scrollY / h : 0;
+      bar.style.transform = `scaleX(${p})`;
+      top.classList.toggle("show", p > 0.15);
+    };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+    /* TH / EN for the site's own labels (Notion content stays as written) */
+    const EN: Record<string, string> = {
+      report: "Report a problem", share: "Share", seeAll: "See all", search: "Search…", all: "All",
+      empty: "No matching items", copied: "Link copied", news: "News & social media",
+      activities: "Activities & progress", back: "Back to home", results: "items",
+    };
+    const TH: Record<string, string> = {};
+    document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => (TH[el.dataset.i18n!] = el.textContent!));
+    document.querySelectorAll<HTMLInputElement>("[data-i18n-ph]").forEach((el) => (TH[el.dataset.i18nPh!] = el.placeholder));
+    const setLang = (lang: string) => {
+      const d = lang === "en" ? EN : TH;
+      document.documentElement.lang = lang;
+      document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => { const v = d[el.dataset.i18n!]; if (v) el.textContent = v; });
+      document.querySelectorAll<HTMLInputElement>("[data-i18n-ph]").forEach((el) => { const v = d[el.dataset.i18nPh!]; if (v) el.placeholder = v; });
+      $(".n-lang").textContent = lang === "en" ? "TH" : "EN";
+      try { localStorage.setItem("lang", lang); } catch {}
+    };
+    let lang = "th"; try { lang = localStorage.getItem("lang") || "th"; } catch {}
+    if (lang === "en") setLang("en");
+    $(".n-lang").onclick = () => setLang(document.documentElement.lang === "en" ? "th" : "en");
+    (window as any).__t = (k: string) => (document.documentElement.lang === "en" ? EN : TH)[k] || k;
+
+    /* share: native sheet on phones, otherwise copy the link */
+    const say = (msg: string) => { toast.textContent = msg; toast.hidden = false; setTimeout(() => (toast.hidden = true), 1800); };
+    async function share(url: string, title: string) {
+      if (navigator.share) { try { await navigator.share({ url, title }); return; } catch { return; } }
+      try { await navigator.clipboard.writeText(url); say((window as any).__t("copied")); } catch { prompt("", url); }
+    }
+
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const s = t.closest<HTMLElement>("[data-share]");
+      if (s) { e.preventDefault(); share(s.dataset.share!, s.dataset.title || document.title); return; }
+      if (t.closest("[data-share-page]")) { share(location.href, document.title); return; }
+      const img = t.closest<HTMLImageElement>("img.n-zoomable");
+      if (img) { box.querySelector("img")!.src = img.currentSrc || img.src; box.hidden = false; }
+      else if (t.closest(".n-lightbox")) box.hidden = true;
+    });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") box.hidden = true; });
+  </script>
+</body>
+</html>

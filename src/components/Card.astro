@@ -1,0 +1,21 @@
+---
+import { pageHref, thDate } from "../lib/notion";
+interface Props { r: any }
+const { r } = Astro.props;
+const link = pageHref(r.id);
+---
+<div class="n-card" data-title={`${r.title} ${r.source || ""}`.toLowerCase()} data-tags={r.tags.map((t: any) => t.name).join("|")}>
+  <a class="n-card-link" href={link} aria-label={r.title}></a>
+  <div class="n-card-cover">{r.cover && <img src={r.cover} alt="" loading="lazy" decoding="async" />}</div>
+  <div class="n-card-body">
+    <div class="n-card-title">{r.title}</div>
+    {r.tags.length > 0 && <div class="n-card-prop">{r.tags.map((tg: any) => <span class={`n-pill n-${tg.color}`}>{tg.name}</span>)}</div>}
+    {r.source && <div class="n-card-prop n-muted">{r.source}</div>}
+    <div class="n-card-foot">
+      {r.date && <span class="n-muted">{thDate(r.date)}</span>}
+      <button class="n-share" data-share={r.url || link} data-title={r.title} aria-label="แชร์">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8M4.5 5 8 1.5 11.5 5M3 9.5V14h10V9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+</div>

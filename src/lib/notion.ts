@@ -69,6 +69,13 @@ export function embedSrc(u = "") {
   return u;
 }
 
+/** inline databases on the page that get their own searchable list page */
+export const FEED_PAGES = [
+  { slug: "news", block: "6301ee1b-cf19-8351-a73c-81672cc7236f", title: "ข่าวและสังคมออนไลน์" },
+  { slug: "activities", block: "b8b1ee1b-cf19-8223-8d49-81aa288a229c", title: "กิจกรรมและความก้าวหน้า" },
+];
+export const feedPage = (blockId: string) => FEED_PAGES.find((p) => p.block === blockId);
+
 export const thDate = (d?: string | null) =>
   d ? new Date(d).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) : "";
 
@@ -84,4 +91,9 @@ export const BUTTONS: Record<string, { label: string; href: string }> = {
 // shortcut: "alias" blocks (links to pages in another workspace) carry no title.
 export const ALIASES: Record<string, string> = {
   "253430d4aa7b80daac41c553917fff61": "ข่าวและสังคมออนไลน์ทั้งหมด",
+};
+// alias / external "see all" links that now point to our own searchable pages
+export const LOCAL: Record<string, string> = {
+  "253430d4aa7b80daac41c553917fff61": "/news",
+  "253430d4aa7b80858cede1d4e9fcb5cc": "/activities",
 };
