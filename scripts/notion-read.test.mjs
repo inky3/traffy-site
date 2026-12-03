@@ -16,3 +16,9 @@ console.assert(r.id === "ab" && r.title === "ข่าว" && r.tags.length === 
 const nodes = await body(fake, "p", (url, id) => `/img/b/${id}`);
 console.assert(nodes[0].src === "/img/b/i-1" && nodes[1].html === "&lt;hi&gt;", "body");
 console.log("notion-read ok");
+const undated = await queryRows({ dataSources: { retrieve: async () => ({ properties: { D: { type: "date", name: "D" } } }), query: async () => ({ results: [
+  { id: "old", created_time: "2026-01-01T00:00:00Z", properties: { D: { date: { start: "2026-11-01" } } } },
+  { id: "new", created_time: "2026-12-03T07:00:00Z", properties: { D: { date: null } } },
+] }) } }, "ds");
+console.assert(undated[0].id === "new", "undated new post comes first");
+console.log("sort ok");

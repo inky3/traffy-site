@@ -84,7 +84,9 @@ export async function queryRows(notion, dsId, pageSize = 100) {
   // shortcut: newest 100 rows only, paginate when a list grows past that
   const res = await notion.dataSources.query({ data_source_id: dsId, page_size: pageSize,
     sorts: date ? [{ property: date, direction: "descending" }] : [{ timestamp: "created_time", direction: "descending" }] });
-  return res.results;
+  // a row without a date (e.g. a post just added) counts by its creation time, so it shows first, not last
+  const key = (r) => (date && r.properties[date]?.date?.start) || r.created_time;
+  return res.results.sort((a, b) => (key(b) > key(a) ? 1 : key(b) < key(a) ? -1 : 0));
 }
 
 export const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
