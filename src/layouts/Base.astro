@@ -15,6 +15,13 @@ const { title, description, image, full, lcp } = Astro.props;
   {image && <meta property="og:image" content={image} />}
   <link rel="icon" href="/icon.png" />
   {lcp && <link rel="preload" as="image" href={lcp} fetchpriority="high" />}
+  <meta name="color-scheme" content="light dark" />
+  <!-- set theme before paint so there is no white flash -->
+  <script is:inline>
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <!-- Vercel Web Analytics: page views per page (turn on under Analytics in the Vercel project) -->
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class={full ? "full" : ""}>
   <div class="n-progress" aria-hidden="true"></div>
@@ -22,6 +29,7 @@ const { title, description, image, full, lcp } = Astro.props;
     <a class="n-crumb" href="/"><img src="/icon.png" alt="" width="20" height="20" /><span>Traffy Fondue</span></a>
     <div class="n-topactions">
       <button class="n-topghost" data-share-page><span data-i18n="share">แชร์</span></button>
+      <button class="n-topghost n-theme" aria-label="โหมดมืด / Dark mode">◐</button>
       <button class="n-topghost n-lang" aria-label="Switch language">EN</button>
       <a class="n-topbtn" href="https://lin.ee/pRPBNq2" data-i18n="report">แจ้งปัญหา</a>
     </div>
@@ -51,7 +59,7 @@ const { title, description, image, full, lcp } = Astro.props;
     /* TH / EN for the site's own labels (Notion content stays as written) */
     const EN: Record<string, string> = {
       report: "Report a problem", share: "Share", seeAll: "See all", search: "Search…", all: "All",
-      empty: "No matching items", copied: "Link copied", news: "News & social media",
+      empty: "No matching items", new: "New", copied: "Link copied", news: "News & social media",
       activities: "Activities & progress", back: "Back to home", results: "items",
     };
     const TH: Record<string, string> = {};
@@ -69,6 +77,21 @@ const { title, description, image, full, lcp } = Astro.props;
     if (lang === "en") setLang("en");
     $(".n-lang").onclick = () => setLang(document.documentElement.lang === "en" ? "th" : "en");
     (window as any).__t = (k: string) => (document.documentElement.lang === "en" ? EN : TH)[k] || k;
+
+    /* dark mode: follows the device until the visitor picks one */
+    $(".n-theme").onclick = () => {
+      const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch {}
+    };
+
+    /* "new" badge on items from the last 7 days */
+    const weekAgo = Date.now() - 7 * 864e5;
+    document.querySelectorAll<HTMLElement>(".n-card[data-date]").forEach((c) => {
+      const d = Date.parse(c.dataset.date!);
+      if (d >= weekAgo) c.querySelector<HTMLElement>(".n-new")!.hidden = false;
+    });
 
     /* share: native sheet on phones, otherwise copy the link */
     const say = (msg: string) => { toast.textContent = msg; toast.hidden = false; setTimeout(() => (toast.hidden = true), 1800); };
