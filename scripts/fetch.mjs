@@ -18,8 +18,8 @@ const SITE = process.env.NOTION_SITE || "https://salt-beanie-d24.notion.site";
 const WORKER = process.env.NOTION_WORKER || "https://notion-api.splitbee.io";
 // which list page an inline database becomes, by its name (titles shown on the site)
 const FEED_KINDS = [
-  { test: /ข่าว/, slug: "news", title: "ข่าวและสังคมออนไลน์" },
-  { test: /ล่าสุด|กิจกรรม/, slug: "activities", title: "กิจกรรมและความก้าวหน้า" },
+  { test: /สังคมออนไลน์|^ข่าวและ/, slug: "news", title: "ข่าวและสังคมออนไลน์" },
+  { test: /ล่าสุด|ความก้าวหน้า/, slug: "activities", title: "กิจกรรมและความก้าวหน้า" },
 ];
 const OUT = "src/data/notion.json";
 
@@ -106,13 +106,15 @@ async function expand(url) {
 }
 
 /** Notion's own image proxy works for published pages, incl. attachment: sources */
+let SPACE = "";
 function notionImage(src, blockId, table = "block") {
   if (!src) return null;
   if (/^https:\/\/images\.unsplash\.com/.test(src)) return src;
   if (src.startsWith("/")) return `https://www.notion.so${src}`;
-  return `${SITE}/image/${encodeURIComponent(src)}?table=${table}&id=${blockId}&width=2000&cache=v2`;
+  return `${SITE}/image/${encodeURIComponent(src)}?table=${table}&id=${blockId}${SPACE ? `&spaceId=${SPACE}` : ""}&width=2000&cache=v2`;
 }
 
+const official = process.env.NOTION_TOKEN ? new Client({ auth: process.env.NOTION_TOKEN }) : null;
 async function fetchPage() {
   const res = await fetch(`${WORKER}/v1/page/${PAGE_ID}`);
   if (!res.ok) throw new Error(`worker ${res.status}`);
@@ -122,10 +124,18 @@ async function fetchPage() {
   for (const [id, rec] of Object.entries(raw)) {
     const v = rec?.value?.value ?? rec?.value;
     if (v?.type || v?.name) blocks[id] = v;
+    if (!SPACE && rec?.spaceId) SPACE = rec.spaceId;
   }
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
-    if (b.type === "image") b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id), Math.min(1600, Math.round((b.format?.block_width || 800) * 2)));
+    if (b.type === "image") {
+      const w = Math.min(1600, Math.round((b.format?.block_width || 800) * 2));
+      b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id), w);
+      if (b._img && !b._img.startsWith("/n/") && official) { // proxy refused: ask the official API for a signed file URL
+        try { const o = (await official.blocks.retrieve({ block_id: b.id })).image; b._img = await saveImage(o?.file?.url || o?.external?.url, w); }
+        catch (e) { console.warn("image fallback failed", b.id, e.message); }
+      }
+    }
     if (b.type === "embed" || b.type === "video") b._embed = await facade(await expand(b.format?.display_source || b.properties?.source?.[0]?.[0]));
     if (b.format?.page_cover) b._cover = await saveImage(notionImage(b.format.page_cover, b.id));
     const icon = b.format?.page_icon;
@@ -181,16 +191,19 @@ async function fetchFeeds(blocks) {
   };
   const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
   const feeds = {};
-  const dbs = Object.values(blocks).filter((b) => b.type === "collection_view" && b.collection_id);
+  const dbs = Object.values(blocks).filter((b) => b.type === "collection_view");
   for (const b of dbs) {
     const blockId = b.id;
     try {
-      const info = await notion.dataSources.retrieve({ data_source_id: b.collection_id });
-      const name = (info.title || []).map((t) => t.plain_text).join("") || info.name || "";
+      const db = await notion.databases.retrieve({ database_id: blockId });
+      const dsId = db.data_sources?.[0]?.id || b.collection_id || b.format?.collection_pointer?.id;
+      const info = await notion.dataSources.retrieve({ data_source_id: dsId });
+      const name = plain(db.title) || plain(info.title) || "";
+      console.log("db", blockId.slice(0, 8), JSON.stringify(name));
       const kind = FEED_KINDS.find((k) => k.test.test(name));
       if (!kind || feedPages.some((p) => p.slug === kind.slug)) continue; // only the first news/activities db
       const date = Object.values(info.properties).find((p) => p.type === "date")?.name;
-      const res = await notion.dataSources.query({ data_source_id: b.collection_id, page_size: 100,
+      const res = await notion.dataSources.query({ data_source_id: dsId, page_size: 100,
         sorts: date ? [{ property: date, direction: "descending" }] : [{ timestamp: "created_time", direction: "descending" }] });
       feedPages.push({ slug: kind.slug, block: blockId, title: kind.title });
       // shortcut: newest 100 rows only, paginate when a list grows past that
