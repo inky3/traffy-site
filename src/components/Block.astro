@@ -1,5 +1,5 @@
 ---
-import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, feedPage, type B } from "../lib/notion";
+import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, MEDIA, feedPage, type B } from "../lib/notion";
 import Card from "./Card.astro";
 import Embed from "./Embed.astro";
 interface Props { b: B }
@@ -30,7 +30,13 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 )}
 {b.type === "toggle" && <details class="n-toggle"><summary set:html={rich(t)} />{kids.map((g) => g.items.map((c) => <Astro.self b={c} />))}</details>}
 {b.type === "to_do" && <label class="n-todo"><input type="checkbox" checked={b.properties?.checked?.[0]?.[0] === "Yes"} disabled /> <span set:html={rich(t)} /></label>}
-{b.type === "image" && b._img && (
+{b.type === "image" && MEDIA[id] && (
+  <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
+    <video class="n-video" data-src={MEDIA[id].video} poster={MEDIA[id].poster} muted loop playsinline preload="none"
+      style={`aspect-ratio:${MEDIA[id].ratio}`} aria-label={plain(b.properties?.caption) || "Awards & Achievements"}></video>
+  </figure>
+)}
+{b.type === "image" && b._img && !MEDIA[id] && (
   <figure class="n-image" style={`${width ? `width:${width};max-width:100%;` : ""}${align}`}>
     {f.image_hyperlink
       ? <a href={href(f.image_hyperlink)}><img src={b._img} alt={plain(b.properties?.caption)} loading="lazy" decoding="async" /></a>

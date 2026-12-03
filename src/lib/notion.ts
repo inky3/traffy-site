@@ -97,3 +97,11 @@ export const LOCAL: Record<string, string> = {
   "253430d4aa7b80daac41c553917fff61": "/news",
   "253430d4aa7b80858cede1d4e9fcb5cc": "/activities",
 };
+
+/*
+ * shortcut: animated banners replace specific image blocks (Notion can't host a 70 MB GIF well).
+ * The GIF was converted to a looping MP4 (≈3 MB). Upgrade: read a video URL from the image caption.
+ */
+export const MEDIA: Record<string, { video: string; poster: string; ratio: number }> = {
+  "cc21ee1bcf1983ae9069014625df1bf8": { video: "/media/awards.mp4", poster: "/media/awards-poster.webp", ratio: 2 },
+};

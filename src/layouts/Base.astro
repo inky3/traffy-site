@@ -98,6 +98,13 @@ const { title, description, image, full, lcp } = Astro.props;
       });
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watch(document);
 
+    /* animated banners: video loads only when it scrolls into view, pauses when off-screen */
+    const vio = new IntersectionObserver((es) => es.forEach((en) => {
+      const v = en.target as HTMLVideoElement;
+      if (en.isIntersecting) { if (!v.src) v.src = v.dataset.src!; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: "200px 0px" });
+    document.querySelectorAll<HTMLVideoElement>("video[data-src]").forEach((v) => vio.observe(v));
+
     /* dark mode: follows the device until the visitor picks one */
     $(".n-theme").onclick = () => {
       const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
