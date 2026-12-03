@@ -114,6 +114,69 @@ function notionImage(src, blockId, table = "block") {
   return `${SITE}/image/${encodeURIComponent(src)}?table=${table}&id=${blockId}${SPACE ? `&spaceId=${SPACE}` : ""}&width=2000&cache=v2`;
 }
 
+/** official API rich text -> worker [[text, fmts]] */
+const toTitle = (rt = []) => rt.map((t) => {
+  const f = [], a = t.annotations || {};
+  if (a.bold) f.push(["b"]); if (a.italic) f.push(["i"]); if (a.strikethrough) f.push(["s"]);
+  if (a.underline) f.push(["_"]); if (a.code) f.push(["c"]);
+  if (a.color && a.color !== "default") f.push(["h", a.color]);
+  if (t.type === "mention" && t.mention.page) return ["‣", [["p", t.mention.page.id]]];
+  if (t.href) f.push(["a", t.href]);
+  return f.length ? [t.plain_text, f] : [t.plain_text];
+});
+const TYPES = { paragraph: "text", heading_1: "header", heading_2: "sub_header", heading_3: "sub_sub_header",
+  bulleted_list_item: "bulleted_list", numbered_list_item: "numbered_list", quote: "quote", callout: "callout",
+  divider: "divider", toggle: "toggle", to_do: "to_do", image: "image", video: "video", embed: "embed",
+  bookmark: "bookmark", column_list: "column_list", column: "column", table: "table", table_row: "table_row",
+  child_page: "page", link_to_page: "alias", child_database: "collection_view" };
+
+/** official API block -> the worker's block shape that Block.astro renders */
+function toWorker(o, parent) {
+  const v = o[o.type] || {}, file = v.type === "external" ? v.external?.url : v.file?.url;
+  const b = { id: o.id, type: TYPES[o.type] || "text", parent_id: parent, alive: true, format: {}, properties: {} };
+  if (v.rich_text) b.properties.title = toTitle(v.rich_text);
+  if (v.caption) b.properties.caption = toTitle(v.caption);
+  if (o.type === "to_do") b.properties.checked = [[v.checked ? "Yes" : "No"]];
+  if (o.type === "callout") { b.format.page_icon = v.icon?.emoji; b.format.block_color = v.color; }
+  else if (v.color && v.color !== "default") b.format.block_color = v.color;
+  if (o.type === "image") b._src = file;
+  if (["video", "embed", "bookmark"].includes(o.type)) { b.format.display_source = v.url || file; b.properties.source = [[v.url || file]]; }
+  if (o.type === "child_page") b.properties.title = [[v.title]];
+  if (o.type === "link_to_page") b.format.alias_pointer = { id: v.page_id || v.database_id };
+  if (o.type === "table") { b.format.table_block_column_header = v.has_column_header; b.format.table_block_row_header = v.has_row_header; }
+  if (o.type === "table_row") b.properties = Object.fromEntries(v.cells.map((c, i) => [`c${i}`, toTitle(c)]));
+  if (!TYPES[o.type]) console.warn("unknown block type shown as text:", o.type);
+  return b;
+}
+
+async function children(id) {
+  const out = []; let cursor;
+  do {
+    const r = await official.blocks.children.list({ block_id: id, start_cursor: cursor, page_size: 100 });
+    out.push(...r.results); cursor = r.has_more ? r.next_cursor : undefined;
+  } while (cursor);
+  return out;
+}
+async function fillMissing(blocks) {
+  const load = async (parentId) => {
+    const kids = await children(parentId), parent = blocks[parentId];
+    parent.content = kids.map((k) => k.id);
+    if (parent.type === "table") parent.format = { ...parent.format, table_block_column_order: (kids[0]?.table_row.cells || []).map((_, i) => `c${i}`) };
+    for (const k of kids) {
+      if (!blocks[k.id] || k.type === "table_row") blocks[k.id] = toWorker(k, parentId); // rows always rebuilt so cell keys match the column order
+      const own = blocks[k.id].content;
+      const skip = k.type === "child_page" || k.type === "child_database";
+      if (k.has_children && !skip && (!own?.length || own.some((c) => !blocks[c]))) await load(k.id);
+    }
+  };
+  const parents = Object.values(blocks).filter((b) => (b.content || []).some((c) => !blocks[c]) || (b.type === "table" && !b.content?.length));
+  let n = Object.keys(blocks).length;
+  for (const p of parents) {
+    try { await load(p.id); } catch (e) { console.warn("fill failed", p.id, e.message); }
+  }
+  console.log(`filled ${Object.keys(blocks).length - n} blocks the worker left out`);
+}
+
 const official = process.env.NOTION_TOKEN ? new Client({ auth: process.env.NOTION_TOKEN }) : null;
 async function fetchPage() {
   const res = await fetch(`${WORKER}/v1/page/${PAGE_ID}`);
@@ -126,24 +189,13 @@ async function fetchPage() {
     if (v?.type || v?.name) blocks[id] = v;
     if (!SPACE && rec?.spaceId) SPACE = rec.spaceId;
   }
-  // the worker often leaves out table rows: load them from the official API in worker shape
-  for (const t of Object.values(blocks).filter((b) => b.type === "table")) {
-    if (!official || (t.content || []).every((id) => blocks[id])) continue;
-    try {
-      const rows = (await official.blocks.children.list({ block_id: t.id, page_size: 100 })).results;
-      const cols = rows[0]?.table_row.cells.map((_, i) => `c${i}`) || [];
-      t.format = { ...t.format, table_block_column_order: cols,
-        table_block_column_header: t.format?.table_block_column_header, table_block_row_header: t.format?.table_block_row_header };
-      t.content = rows.map((r) => r.id);
-      for (const r of rows) blocks[r.id] = { id: r.id, type: "table_row",
-        properties: Object.fromEntries(r.table_row.cells.map((cell, i) => [`c${i}`, [[cell.map((x) => x.plain_text).join("")]]])) };
-    } catch (e) { console.warn("table rows failed", t.id, e.message); }
-  }
+  // the worker returns only the first chunk of a long page: load the missing blocks from the official API
+  if (official) await fillMissing(blocks);
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
     if (b.type === "image") {
       const w = Math.min(1600, Math.round((b.format?.block_width || 800) * 2));
-      b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id), w);
+      b._img = await saveImage(b._src || notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id), w);
       if (b._img && !b._img.startsWith("/n/") && official) { // proxy refused: ask the official API for a signed file URL
         try { const o = (await official.blocks.retrieve({ block_id: b.id })).image; b._img = await saveImage(o?.file?.url || o?.external?.url, w); }
         catch (e) { console.warn("image fallback failed", b.id, e.message); }
