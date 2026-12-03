@@ -8,7 +8,7 @@ const link = `/item/${r.id}/`;
 <div class="n-card" data-date={r.date || ""} data-title={`${r.title} ${r.source || ""}`.toLowerCase()} data-tags={r.tags.map((t: any) => t.name).join("|")}>
   <a class="n-card-link" href={link} data-overlay aria-label={r.title}></a>
   <div class:list={["n-card-cover", { empty: !r.cover }]}>
-    {r.cover ? <Img src={r.cover} sizes="(max-width: 760px) 112px, 300px" /> : <img class="n-card-noimg" src="/icon.png" alt="" width="48" height="48" loading="lazy" />}
+    {r.cover ? <Img src={r.cover} sizes="(max-width: 760px) 112px, 300px" onerror="this.onerror=null;this.removeAttribute('srcset');this.parentNode.classList.add('empty');this.className='n-card-noimg';this.src='/icon.png'" /> : <img class="n-card-noimg" src="/icon.png" alt="" width="48" height="48" loading="lazy" />}
     <span class="n-new" hidden data-i18n="new">ใหม่</span>
   </div>
   <div class="n-card-body">

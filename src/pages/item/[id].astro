@@ -3,12 +3,13 @@
 // but also a real page: shareable link, counted by analytics, indexed by Google.
 import Base from "../../layouts/Base.astro";
 import ItemBody from "../../components/ItemBody.astro";
-import { feeds, FEED_PAGES, thDate } from "../../lib/notion";
+import { thDate } from "../../lib/notion";
+import { liveItem } from "../../lib/live";
 
-export function getStaticPaths() {
-  return FEED_PAGES.flatMap((p) => (feeds[p.block] || []).map((r: any) => ({ params: { id: r.id }, props: { r, page: p } })));
-}
-const { r, page } = Astro.props;
+export const prerender = false; // live from Notion, cached by Vercel (ISR)
+const found = await liveItem(Astro.params.id || "");
+if (!found) return new Response("not found", { status: 404 });
+const { r, page } = found;
 const description = (r.source ? `${r.source} · ` : "") + `${page.title} – Traffy Fondue`;
 ---
 <Base title={`${r.title} – Traffy Fondue`} description={description} image={r.cover}>

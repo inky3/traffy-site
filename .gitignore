@@ -4,3 +4,4 @@ dist
 public/n
 .env
 public/version.json
+.vercel/

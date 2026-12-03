@@ -2,13 +2,13 @@
 // /news and /activities: every item with instant search + tag filter (Notion sites can't do this)
 import Base from "../layouts/Base.astro";
 import Card from "../components/Card.astro";
-import { feeds, FEED_PAGES } from "../lib/notion";
+import { FEED_PAGES } from "../lib/notion";
+import { liveFeeds } from "../lib/live";
 
-export function getStaticPaths() {
-  return FEED_PAGES.map((p) => ({ params: { feed: p.slug }, props: { page: p } }));
-}
-const { page } = Astro.props;
-const items = feeds[page.block] || [];
+export const prerender = false; // live from Notion, cached by Vercel (ISR)
+const page = FEED_PAGES.find((p) => p.slug === Astro.params.feed);
+if (!page) return new Response("not found", { status: 404 });
+const items = (await liveFeeds())[page.block] || [];
 const tags = [...new Map(items.flatMap((r: any) => r.tags).map((t: any) => [t.name, t])).values()] as any[];
 ---
 <Base title={`${page.title} – Traffy Fondue`} description={`${page.title} ล่าสุดจาก Traffy Fondue`}>

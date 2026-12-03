@@ -3,6 +3,10 @@ import Base from "../layouts/Base.astro";
 import Block from "../components/Block.astro";
 import { root, groups, plain, rich } from "../lib/notion";
 import Img from "../components/Img.astro";
+import { liveFeeds } from "../lib/live";
+
+export const prerender = false; // news/activities cards are live, cached by Vercel (ISR)
+Astro.locals.feeds = await liveFeeds(); // read by Block.astro for the gallery blocks
 
 const f = root.format || {};
 const title = plain(root.properties?.title) || "Traffy Fondue";

@@ -4,6 +4,8 @@
 // 3. Downloads every image into public/n/ so nothing expires.
 // Writes src/data/notion.json. Falls back to the last saved file if the network fails.
 import { Client } from "@notionhq/client";
+import { facade as facadeWith, expand, body as readBody, row, queryRows, firstImage, file, plain } from "../src/lib/notion-read.mjs";
+const facade = (url) => facadeWith(url, saveImage);
 import { createHash } from "node:crypto";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -79,30 +81,6 @@ async function saveImage(url, maxW = 1600) {
   })();
   seen.set(key, job);
   return job;
-}
-
-/** thumbnail + title for an embed, so the heavy iframe only loads on click */
-async function facade(url) {
-  if (!url) return null;
-  const yt = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
-  if (yt) return { kind: "video", src: `https://www.youtube.com/embed/${yt}?autoplay=1`, thumb: await saveImage(`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, 960), title: "YouTube" };
-  const canva = url.match(/canva\.com\/design\/([^/]+)\/([^/?]+)/);
-  if (canva) {
-    const view = `https://www.canva.com/design/${canva[1]}/${canva[2]}/view`;
-    let thumb = null, title = "Canva";
-    try {
-      const o = await (await fetch(`https://www.canva.com/_oembed?url=${encodeURIComponent(view)}`)).json();
-      thumb = await saveImage(o.thumbnail_url, 1200); title = o.title || title;
-    } catch (e) { console.warn("canva oembed failed", e.message); }
-    return { kind: "slides", src: `${view}?embed`, open: view, thumb, title };
-  }
-  return { kind: "page", src: url, open: url, thumb: null, title: new URL(url).hostname };
-}
-
-/** canva.link/xyz -> full canva.com URL (embeds need the long form) */
-async function expand(url) {
-  if (!url || !/canva\.link\//.test(url)) return url || null;
-  try { return (await fetch(url, { redirect: "manual" })).headers.get("location") || url; } catch { return url; }
 }
 
 /** Notion's own image proxy works for published pages, incl. attachment: sources */
@@ -212,41 +190,7 @@ async function fetchPage() {
 async function fetchFeeds(blocks) {
   if (!process.env.NOTION_TOKEN) { console.warn("NOTION_TOKEN missing: galleries will be empty"); return {}; }
   const notion = new Client({ auth: process.env.NOTION_TOKEN });
-  const plain = (rt = []) => rt.map((t) => t.plain_text).join("");
-  const file = (f) => (f?.type === "external" ? f.external.url : f?.file?.url) || null;
-  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const html = (rt = []) => rt.map((t) => {
-    let h = esc(t.plain_text).replace(/\n/g, "<br>");
-    const a = t.annotations || {};
-    if (a.bold) h = `<strong>${h}</strong>`; if (a.italic) h = `<em>${h}</em>`;
-    if (a.strikethrough) h = `<s>${h}</s>`; if (a.code) h = `<code>${h}</code>`;
-    if (a.color && a.color !== "default") h = `<span class="c-${a.color}">${h}</span>`;
-    if (t.href) h = `<a class="n-link" href="${esc(t.href)}">${h}</a>`;
-    return h;
-  }).join("");
-  const emoji = (b) => b.type === "image" && b.image.type === "external" && /emoji\.php|\/emoji\/|twemoji/.test(b.image.external.url);
-
-  /** official-API blocks -> small render tree (2 levels deep, enough for news posts) */
-  async function body(id, depth = 0) {
-    const out = [];
-    let cursor;
-    do {
-      const res = await notion.blocks.children.list({ block_id: id, start_cursor: cursor, page_size: 100 });
-      for (const b of res.results) {
-        const v = b[b.type] || {};
-        const node = { type: b.type };
-        if (emoji(b)) { node.type = "emoji"; node.src = v.external.url; }
-        else if (b.type === "image") { node.src = await saveImage(file(v), 1400); node.caption = html(v.caption); }
-        else if (b.type === "video" || b.type === "embed" || b.type === "bookmark") { node.type = "embed"; node.embed = await facade(await expand(v.url || file(v))); }
-        else if (v.rich_text) node.html = html(v.rich_text);
-        if (b.type === "to_do") node.checked = v.checked;
-        if (b.has_children && depth < 2 && b.type !== "child_page" && b.type !== "child_database") node.children = await body(b.id, depth + 1);
-        out.push(node);
-      }
-      cursor = res.has_more ? res.next_cursor : undefined;
-    } while (cursor);
-    return out;
-  }
+  const body = (id) => readBody(notion, id, (url) => saveImage(url, 1400), saveImage);
   /** small card-size copy of an image we already saved */
   const thumbOf = async (src) => {
     if (!src?.startsWith("/n/") || !src.endsWith(".webp")) return src;
@@ -254,7 +198,6 @@ async function fetchFeeds(blocks) {
     await sharp(`public${src}`).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70 }).toFile(`public${out}`);
     return await variants(out);
   };
-  const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
   const feeds = {};
   const dbs = Object.values(blocks).filter((b) => b.type === "collection_view");
   for (const b of dbs) {
@@ -267,29 +210,14 @@ async function fetchFeeds(blocks) {
       console.log("db", blockId.slice(0, 8), JSON.stringify(name));
       const kind = FEED_KINDS.find((k) => k.test.test(name));
       if (!kind || feedPages.some((p) => p.slug === kind.slug)) continue; // only the first news/activities db
-      const date = Object.values(info.properties).find((p) => p.type === "date")?.name;
-      const res = await notion.dataSources.query({ data_source_id: dsId, page_size: 100,
-        sorts: date ? [{ property: date, direction: "descending" }] : [{ timestamp: "created_time", direction: "descending" }] });
       feedPages.push({ slug: kind.slug, block: blockId, title: kind.title, ds: dsId });
-      // shortcut: newest 100 rows only, paginate when a list grows past that
-      const rows = res.results;
+      const rows = await queryRows(notion, dsId); // build-time copy = fallback when Notion is down at request time
       feeds[blockId] = [];
       for (let i = 0; i < rows.length; i += 3) { // 3 at a time: Notion allows ~3 requests/second
         feeds[blockId].push(...await Promise.all(rows.slice(i, i + 3).map(async (r) => {
-        const props = Object.entries(r.properties);
         const content = await body(r.id);
         const cover = r.cover ? await saveImage(file(r.cover), 640) : await thumbOf(firstImage(content));
-        return {
-          id: r.id.replace(/-/g, ""),
-          title: plain(props.find(([, p]) => p.type === "title")?.[1].title),
-          url: props.find(([, p]) => p.type === "url")?.[1].url || null,
-          date: props.find(([, p]) => p.type === "date")?.[1].date?.start || null,
-          tags: props.filter(([, p]) => p.type === "multi_select").flatMap(([, p]) => p.multi_select)
-            .filter((o) => o.name !== "Facebook").map((o) => ({ name: o.name, color: o.color })),
-          source: plain(props.find(([n, p]) => n === "ที่มา" && p.type === "rich_text")?.[1].rich_text),
-          cover,
-          content,
-        };
+        return { ...row(r), cover, content };
         })));
         await sleep(1000);
       }
@@ -319,4 +247,4 @@ try {
 
 // tells scripts/check-notion.mjs what this build contains, so it only rebuilds when Notion changed
 const saved = JSON.parse(await readFile(OUT, "utf8"));
-await writeFile("public/version.json", JSON.stringify({ fetchedAt: saved.fetchedAt, pageId: saved.pageId, dataSources: (saved.feedPages || []).map((p) => p.ds).filter(Boolean) }));
+await writeFile("public/version.json", JSON.stringify({ fetchedAt: saved.fetchedAt, pageId: saved.pageId, dataSources: [] }));

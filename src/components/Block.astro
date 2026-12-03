@@ -14,7 +14,7 @@ const align = f.block_alignment === "right" ? "margin-left:auto" : f.block_align
 const color = f.block_color ? `c-${f.block_color}` : "";
 const imgSizes = `(max-width: 760px) 100vw, ${Math.min(Math.round(f.block_width || 1000), 1000)}px`;
 const linkName = f.image_hyperlink ? (plain(b.properties?.caption) || plain(get((f.image_hyperlink.match(/[0-9a-f]{32}/i) || [""])[0])?.properties?.title) || "เปิดลิงก์") : "";
-const feed = feeds[b.id];
+const feed = ((Astro.locals as any).feeds || feeds)[b.id];
 const db = b.type === "collection_view" ? get(b.collection_id) : undefined;
 const fp = feedPage(b.id);
 const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");

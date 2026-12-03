@@ -1,12 +1,15 @@
 ---
 // <img> with width/height (no layout shift) and srcset (phones get small files).
 import { images } from "../lib/notion";
-interface Props { src: string; alt?: string; sizes?: string; class?: string; eager?: boolean; style?: string }
-const { src, alt = "", sizes = "100vw", eager, style } = Astro.props;
-const meta = images[src];
+interface Props { src: string; alt?: string; sizes?: string; class?: string; eager?: boolean; style?: string; onerror?: string }
+const { src, alt = "", sizes = "100vw", eager, style, onerror } = Astro.props;
+// live images (/img/... route) are resized on request; built ones come from the manifest
+const live = src.startsWith("/img/");
+const meta = live ? { set: [480, 960, 1400].map((w) => [`${src}?w=${w}`, w]) } as any : images[src];
 ---
 <img
-  src={src}
+  src={live ? `${src}?w=960` : src}
+  onerror={onerror}
   alt={alt}
   srcset={meta && meta.set.length > 1 ? meta.set.map(([p, w]) => `${p} ${w}w`).join(", ") : undefined}
   sizes={meta && meta.set.length > 1 ? sizes : undefined}
