@@ -1,0 +1,42 @@
+---
+// Renders a news/activity page body fetched with the official Notion API.
+import Embed from "./Embed.astro";
+interface Props { nodes: any[] }
+const { nodes = [] } = Astro.props;
+
+// group list items, fold emoji images into the next line (Facebook copy-paste)
+const out: any[] = [];
+for (let i = 0; i < nodes.length; i++) {
+  const n = nodes[i];
+  if (n.type === "bulleted_list_item" || n.type === "numbered_list_item") {
+    const items = [];
+    while (i < nodes.length && nodes[i].type === n.type) items.push(nodes[i++]);
+    i--; out.push({ type: n.type === "bulleted_list_item" ? "ul" : "ol", items });
+  } else if (n.type === "emoji") {
+    const icons = [];
+    while (i < nodes.length && nodes[i].type === "emoji") icons.push(nodes[i++].src);
+    const next = nodes[i];
+    if (next?.html !== undefined && /paragraph|heading/.test(next.type)) out.push({ ...next, icons });
+    else { out.push({ type: "paragraph", html: "", icons }); i--; }
+  } else out.push(n);
+}
+const icon = (src: string) => `<img class="n-emoji" src="${src}" alt="" loading="lazy">`;
+const h = (n: any) => (n.icons ? n.icons.map(icon).join("") + " " : "") + (n.html || "");
+---
+{out.map((n) => (
+  n.type === "paragraph" ? (n.html || n.icons ? <p class="n-text" set:html={h(n)} /> : <p class="n-text n-empty" />) :
+  n.type === "heading_1" ? <h2 class="n-h1" set:html={h(n)} /> :
+  n.type === "heading_2" ? <h3 class="n-h2" set:html={h(n)} /> :
+  n.type === "heading_3" ? <h4 class="n-h3" set:html={h(n)} /> :
+  n.type === "quote" ? <blockquote class="n-quote" set:html={n.html} /> :
+  n.type === "callout" ? <div class="n-callout c-gray_background"><span set:html={n.html} />{n.children && <Astro.self nodes={n.children} />}</div> :
+  n.type === "divider" ? <hr class="n-divider" /> :
+  n.type === "ul" ? <ul class="n-list">{n.items.map((li: any) => <li><span set:html={li.html} />{li.children && <Astro.self nodes={li.children} />}</li>)}</ul> :
+  n.type === "ol" ? <ol class="n-list">{n.items.map((li: any) => <li><span set:html={li.html} />{li.children && <Astro.self nodes={li.children} />}</li>)}</ol> :
+  n.type === "toggle" ? <details class="n-toggle"><summary set:html={n.html} />{n.children && <Astro.self nodes={n.children} />}</details> :
+  n.type === "to_do" ? <label class="n-todo"><input type="checkbox" checked={n.checked} disabled /> <span set:html={n.html} /></label> :
+  n.type === "image" && n.src ? <figure class="n-image"><img src={n.src} alt="" loading="lazy" decoding="async" class="n-zoomable" />{n.caption && <figcaption set:html={n.caption} />}</figure> :
+  n.type === "embed" ? <Embed e={n.embed} /> :
+  n.type === "column_list" ? <div class="n-columns">{(n.children || []).map((c: any) => <div class="n-column" style="flex:1 1 0"><Astro.self nodes={c.children || []} /></div>)}</div> :
+  null
+))}

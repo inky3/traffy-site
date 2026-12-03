@@ -1,11 +1,11 @@
 ---
-import { pageHref, thDate } from "../lib/notion";
+import { thDate } from "../lib/notion";
 interface Props { r: any }
 const { r } = Astro.props;
-const link = pageHref(r.id);
+const link = `/item/${r.id}/`;
 ---
 <div class="n-card" data-date={r.date || ""} data-title={`${r.title} ${r.source || ""}`.toLowerCase()} data-tags={r.tags.map((t: any) => t.name).join("|")}>
-  <a class="n-card-link" href={link} aria-label={r.title}></a>
+  <a class="n-card-link" href={link} data-overlay aria-label={r.title}></a>
   <div class="n-card-cover">
     {r.cover && <img src={r.cover} alt="" loading="lazy" decoding="async" />}
     <span class="n-new" hidden data-i18n="new">ใหม่</span>

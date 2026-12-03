@@ -40,6 +40,13 @@ const { title, description, image, full, lcp } = Astro.props;
   <button class="n-totop" aria-label="กลับขึ้นด้านบน">↑</button>
   <div class="n-lightbox" role="dialog" aria-modal="true" aria-label="ภาพขยาย" hidden><img alt="" /><button aria-label="ปิด">×</button></div>
   <div class="n-toast" role="status" aria-live="polite" hidden></div>
+  <dialog class="n-overlay" aria-label="รายละเอียด">
+    <div class="n-overlay-bar">
+      <a class="n-overlay-full" href="#">เปิดเต็มหน้า ↗</a>
+      <button class="n-overlay-close" aria-label="ปิด">×</button>
+    </div>
+    <div class="n-overlay-body"></div>
+  </dialog>
 
   <script>
     // Extras a Notion site can't do. Plain JS, no framework.
@@ -96,12 +103,57 @@ const { title, description, image, full, lcp } = Astro.props;
     /* share: native sheet on phones, otherwise copy the link */
     const say = (msg: string) => { toast.textContent = msg; toast.hidden = false; setTimeout(() => (toast.hidden = true), 1800); };
     async function share(url: string, title: string) {
+      url = new URL(url, location.href).href;
       if (navigator.share) { try { await navigator.share({ url, title }); return; } catch { return; } }
       try { await navigator.clipboard.writeText(url); say((window as any).__t("copied")); } catch { prompt("", url); }
     }
 
+    /* overlay: cards open their item page in place; URL updates so it can be shared and Back closes it */
+    const dlg = $<HTMLDialogElement>(".n-overlay"), body = $(".n-overlay-body"), full = $<HTMLAnchorElement>(".n-overlay-full");
+    const home = location.pathname;
+    let opener: string | null = null;
+    async function openItem(href: string, push = true) {
+      body.innerHTML = '<p class="n-muted n-loading">…</p>';
+      full.href = href;
+      if (!dlg.open) dlg.showModal();
+      if (push) { opener = location.pathname + location.search; history.pushState({ overlay: href }, "", href); }
+      try {
+        const doc = new DOMParser().parseFromString(await (await fetch(href)).text(), "text/html");
+        body.replaceChildren(doc.querySelector(".n-item") || doc.body);
+        body.scrollTop = 0;
+      } catch { location.href = href; }
+    }
+    function closeItem(fromHistory = false) {
+      if (!dlg.open) return;
+      dlg.close(); body.innerHTML = "";
+      if (!fromHistory && opener) history.back();
+      opener = null;
+    }
+    dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeItem(); });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) closeItem(); });
+    $(".n-overlay-close").onclick = () => closeItem();
+    addEventListener("popstate", (e) => { if (e.state?.overlay) openItem(e.state.overlay, false); else closeItem(true); });
+
+    /* embed facades: load the real iframe only when asked */
+    function loadEmbed(btn: HTMLElement) {
+      const src = btn.dataset.embed!;
+      if (btn.dataset.mode === "modal") {
+        body.innerHTML = `<div class="n-slides"><iframe src="${src}" title="${btn.dataset.title || ""}" allow="fullscreen" allowfullscreen></iframe></div>`;
+        full.href = src.replace(/\?embed$/, "");
+        dlg.showModal(); opener = null;
+        return;
+      }
+      const f = document.createElement("iframe");
+      f.src = src; f.title = btn.dataset.title || "embed"; f.allow = "autoplay; fullscreen"; f.allowFullscreen = true;
+      btn.replaceWith(f);
+    }
+
     document.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
+      const card = t.closest<HTMLAnchorElement>("a[data-overlay]");
+      if (card && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); openItem(card.getAttribute("href")!); return; }
+      const fac = t.closest<HTMLElement>(".n-facade");
+      if (fac) { loadEmbed(fac); return; }
       const s = t.closest<HTMLElement>("[data-share]");
       if (s) { e.preventDefault(); share(s.dataset.share!, s.dataset.title || document.title); return; }
       if (t.closest("[data-share-page]")) { share(location.href, document.title); return; }
@@ -110,6 +162,7 @@ const { title, description, image, full, lcp } = Astro.props;
       else if (t.closest(".n-lightbox")) box.hidden = true;
     });
     addEventListener("keydown", (e) => { if (e.key === "Escape") box.hidden = true; });
+    void home;
   </script>
 </body>
 </html>

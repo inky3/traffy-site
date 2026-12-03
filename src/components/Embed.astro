@@ -1,0 +1,20 @@
+---
+// Lightweight stand-in for heavy iframes (YouTube, Canva, websites):
+// shows a thumbnail, loads the real thing only when clicked.
+import { embedSrc } from "../lib/notion";
+interface Props { e?: any; url?: string; height?: number }
+const { url, height } = Astro.props;
+const e = Astro.props.e || (url ? { kind: /youtu/.test(url) ? "video" : /canva/.test(url) ? "slides" : "page", src: embedSrc(url), open: url, thumb: null, title: "" } : null);
+const mode = e?.kind === "slides" ? "modal" : "inline";
+let host = ""; try { host = e && new URL(e.open || e.src).hostname.replace(/^www\./, ""); } catch {}
+const label = e?.kind === "video" ? "เล่นวิดีโอ" : e?.kind === "slides" ? "เปิดสไลด์" : "โหลดหน้าเว็บ";
+---
+{e && (
+  <div class={`n-facade-wrap n-facade-${e.kind}`} style={e.kind === "page" ? `height:${height || 560}px` : undefined}>
+    <button class="n-facade" data-embed={e.src} data-mode={mode} data-title={e.title} aria-label={`${label}: ${e.title || host}`}>
+      {e.thumb ? <img src={e.thumb} alt="" loading="lazy" decoding="async" /> : <span class="n-facade-ph">{e.title || host}</span>}
+      <span class="n-facade-btn">{e.kind === "video" ? "▶" : e.kind === "slides" ? "⤢ เปิดสไลด์" : "↻ โหลดหน้าเว็บ"}</span>
+    </button>
+    {e.open && <a class="n-facade-open" href={e.open}>เปิดในแท็บใหม่ ↗</a>}
+  </div>
+)}

@@ -1,6 +1,7 @@
 ---
-import { get, groups, rich, plain, pageHref, href, embedSrc, feeds, BUTTONS, ALIASES, LOCAL, feedPage, type B } from "../lib/notion";
+import { get, groups, rich, plain, pageHref, href, feeds, BUTTONS, ALIASES, LOCAL, feedPage, type B } from "../lib/notion";
 import Card from "./Card.astro";
+import Embed from "./Embed.astro";
 interface Props { b: B }
 const { b } = Astro.props;
 const f = b.format || {};
@@ -38,9 +39,7 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
   </figure>
 )}
 {(b.type === "video" || b.type === "embed") && (
-  <div class="n-embed" style={b.type === "embed" && f.block_height ? `height:${f.block_height}px` : "aspect-ratio:16/9"}>
-    <iframe src={embedSrc(b._src || f.display_source || b.properties?.source?.[0]?.[0])} title="embed" loading="lazy" allowfullscreen></iframe>
-  </div>
+  <Embed e={b._embed} url={b._embed ? undefined : (f.display_source || b.properties?.source?.[0]?.[0])} height={b.type === "embed" ? f.block_height : undefined} />
 )}
 {b.type === "bookmark" && <a class="n-bookmark" href={b.properties?.link?.[0]?.[0]}>{plain(t) || b.properties?.link?.[0]?.[0]}</a>}
 {b.type === "page" && (
@@ -69,7 +68,7 @@ const aliasId = (f.alias_pointer?.id || "").replace(/-/g, "");
 {b.type === "collection_view" && (feed || db) && (
   <div class="n-db">
     <div class="n-db-head">
-      <span class="n-db-title">{plain(db?.name) || "ฐานข้อมูล"}</span>
+      <span class="n-db-title" data-i18n={fp?.slug}>{plain(db?.name) || fp?.title || "ฐานข้อมูล"}</span>
       <span class="n-db-view">▦ Gallery</span>
       {fp && <a class="n-db-more" href={`/${fp.slug}`}><span data-i18n="seeAll">ดูทั้งหมด</span> · <span data-i18n="search">ค้นหา…</span></a>}
     </div>

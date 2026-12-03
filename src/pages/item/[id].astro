@@ -1,0 +1,28 @@
+---
+// One page per news/activity item. Opened as an overlay from the cards,
+// but also a real page: shareable link, counted by analytics, indexed by Google.
+import Base from "../../layouts/Base.astro";
+import ItemBody from "../../components/ItemBody.astro";
+import { feeds, FEED_PAGES, thDate } from "../../lib/notion";
+
+export function getStaticPaths() {
+  return FEED_PAGES.flatMap((p) => (feeds[p.block] || []).map((r: any) => ({ params: { id: r.id }, props: { r, page: p } })));
+}
+const { r, page } = Astro.props;
+const description = (r.source ? `${r.source} · ` : "") + `${page.title} – Traffy Fondue`;
+---
+<Base title={`${r.title} – Traffy Fondue`} description={description} image={r.cover}>
+  <main class="n-page no-cover">
+    <article class="n-item">
+      <nav class="n-breadcrumb"><a href={`/${page.slug}`} data-i18n={page.slug}>{page.title}</a></nav>
+      <h1 class="n-title n-item-title">{r.title}</h1>
+      <div class="n-props">
+        {r.date && <div class="n-prop"><span class="n-prop-k">วันที่</span><span>{thDate(r.date)}</span></div>}
+        {r.tags.length > 0 && <div class="n-prop"><span class="n-prop-k">ประเภท</span><span>{r.tags.map((t: any) => <span class={`n-pill n-${t.color}`}>{t.name}</span>)}</span></div>}
+        {r.source && <div class="n-prop"><span class="n-prop-k">ที่มา</span><span>{r.source}</span></div>}
+        {r.url && <div class="n-prop"><span class="n-prop-k">ต้นฉบับ</span><a class="n-link" href={r.url}>ดูโพสต์ต้นฉบับ ↗</a></div>}
+      </div>
+      <ItemBody nodes={r.content || []} />
+    </article>
+  </main>
+</Base>

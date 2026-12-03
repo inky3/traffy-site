@@ -7,6 +7,7 @@ import { Client } from "@notionhq/client";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import sharp from "sharp";
 
 const PAGE_ID = process.env.NOTION_PAGE_ID || "3cb1ee1bcf19827992ae812ee0bd6ff9";
 const SITE = process.env.NOTION_SITE || "https://salt-beanie-d24.notion.site";
@@ -20,27 +21,51 @@ const OUT = "src/data/notion.json";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** download once, return local path; on failure keep the remote URL */
+/** download once, shrink to <= maxW and convert to WebP; returns a local path (remote URL if it fails) */
 const seen = new Map();
-async function saveImage(url) {
+async function saveImage(url, maxW = 1600) {
   if (!url) return null;
-  if (seen.has(url)) return seen.get(url);
+  const key = url.split("?")[0] + (url.match(/[?&]id=[^&]+/)?.[0] || "") + maxW;
+  if (seen.has(key)) return seen.get(key);
   const job = (async () => {
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`${res.status}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      const name = createHash("sha1").update(key).digest("hex").slice(0, 16);
       const type = res.headers.get("content-type") || "";
-      const ext = type.includes("png") ? "png" : type.includes("gif") ? "gif" : type.includes("webp") ? "webp" : type.includes("svg") ? "svg" : "jpg";
-      const name = createHash("sha1").update(url.split("?")[0] + url.match(/[?&]id=[^&]+/)?.[0]).digest("hex").slice(0, 16);
-      await writeFile(`public/n/${name}.${ext}`, Buffer.from(await res.arrayBuffer()));
-      return `/n/${name}.${ext}`;
+      if (/gif|svg/.test(type)) { // keep animation / vectors as they are
+        const ext = type.includes("gif") ? "gif" : "svg";
+        await writeFile(`public/n/${name}.${ext}`, buf);
+        return `/n/${name}.${ext}`;
+      }
+      await sharp(buf).rotate().resize({ width: maxW, withoutEnlargement: true }).webp({ quality: 74 }).toFile(`public/n/${name}.webp`);
+      return `/n/${name}.webp`;
     } catch (e) {
       console.warn("image kept remote:", url.slice(0, 80), e.message);
       return url;
     }
   })();
-  seen.set(url, job);
+  seen.set(key, job);
   return job;
+}
+
+/** thumbnail + title for an embed, so the heavy iframe only loads on click */
+async function facade(url) {
+  if (!url) return null;
+  const yt = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
+  if (yt) return { kind: "video", src: `https://www.youtube.com/embed/${yt}?autoplay=1`, thumb: await saveImage(`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, 960), title: "YouTube" };
+  const canva = url.match(/canva\.com\/design\/([^/]+)\/([^/?]+)/);
+  if (canva) {
+    const view = `https://www.canva.com/design/${canva[1]}/${canva[2]}/view`;
+    let thumb = null, title = "Canva";
+    try {
+      const o = await (await fetch(`https://www.canva.com/_oembed?url=${encodeURIComponent(view)}`)).json();
+      thumb = await saveImage(o.thumbnail_url, 1200); title = o.title || title;
+    } catch (e) { console.warn("canva oembed failed", e.message); }
+    return { kind: "slides", src: `${view}?embed`, open: view, thumb, title };
+  }
+  return { kind: "page", src: url, open: url, thumb: null, title: new URL(url).hostname };
 }
 
 /** canva.link/xyz -> full canva.com URL (embeds need the long form) */
@@ -69,8 +94,8 @@ async function fetchPage() {
   }
   // resolve images
   await Promise.all(Object.values(blocks).map(async (b) => {
-    if (b.type === "image") b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id));
-    if (b.type === "embed" || b.type === "video") b._src = await expand(b.format?.display_source || b.properties?.source?.[0]?.[0]);
+    if (b.type === "image") b._img = await saveImage(notionImage(b.properties?.source?.[0]?.[0] || b.format?.display_source, b.id), Math.min(1600, Math.round((b.format?.block_width || 800) * 2)));
+    if (b.type === "embed" || b.type === "video") b._embed = await facade(await expand(b.format?.display_source || b.properties?.source?.[0]?.[0]));
     if (b.format?.page_cover) b._cover = await saveImage(notionImage(b.format.page_cover, b.id));
     const icon = b.format?.page_icon;
     if (icon && !/^\p{Extended_Pictographic}/u.test(icon)) b._icon = await saveImage(notionImage(icon, b.id));
@@ -83,6 +108,47 @@ async function fetchFeeds() {
   const notion = new Client({ auth: process.env.NOTION_TOKEN });
   const plain = (rt = []) => rt.map((t) => t.plain_text).join("");
   const file = (f) => (f?.type === "external" ? f.external.url : f?.file?.url) || null;
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const html = (rt = []) => rt.map((t) => {
+    let h = esc(t.plain_text).replace(/\n/g, "<br>");
+    const a = t.annotations || {};
+    if (a.bold) h = `<strong>${h}</strong>`; if (a.italic) h = `<em>${h}</em>`;
+    if (a.strikethrough) h = `<s>${h}</s>`; if (a.code) h = `<code>${h}</code>`;
+    if (a.color && a.color !== "default") h = `<span class="c-${a.color}">${h}</span>`;
+    if (t.href) h = `<a class="n-link" href="${esc(t.href)}">${h}</a>`;
+    return h;
+  }).join("");
+  const emoji = (b) => b.type === "image" && b.image.type === "external" && /emoji\.php|\/emoji\/|twemoji/.test(b.image.external.url);
+
+  /** official-API blocks -> small render tree (2 levels deep, enough for news posts) */
+  async function body(id, depth = 0) {
+    const out = [];
+    let cursor;
+    do {
+      const res = await notion.blocks.children.list({ block_id: id, start_cursor: cursor, page_size: 100 });
+      for (const b of res.results) {
+        const v = b[b.type] || {};
+        const node = { type: b.type };
+        if (emoji(b)) { node.type = "emoji"; node.src = v.external.url; }
+        else if (b.type === "image") { node.src = await saveImage(file(v), 1400); node.caption = html(v.caption); }
+        else if (b.type === "video" || b.type === "embed" || b.type === "bookmark") { node.type = "embed"; node.embed = await facade(await expand(v.url || file(v))); }
+        else if (v.rich_text) node.html = html(v.rich_text);
+        if (b.type === "to_do") node.checked = v.checked;
+        if (b.has_children && depth < 2 && b.type !== "child_page" && b.type !== "child_database") node.children = await body(b.id, depth + 1);
+        out.push(node);
+      }
+      cursor = res.has_more ? res.next_cursor : undefined;
+    } while (cursor);
+    return out;
+  }
+  /** small card-size copy of an image we already saved */
+  const thumbOf = async (src) => {
+    if (!src?.startsWith("/n/") || !src.endsWith(".webp")) return src;
+    const out = src.replace(".webp", "-t.webp");
+    await sharp(`public${src}`).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 70 }).toFile(`public${out}`);
+    return out;
+  };
+  const firstImage = (nodes) => { for (const n of nodes) { if (n.type === "image" && n.src) return n.src; const c = n.children && firstImage(n.children); if (c) return c; } return null; };
   const feeds = {};
   for (const [blockId, { ds, date }] of Object.entries(FEEDS)) {
     try {
@@ -93,11 +159,8 @@ async function fetchFeeds() {
       for (let i = 0; i < rows.length; i += 3) { // 3 at a time: Notion allows ~3 requests/second
         feeds[blockId].push(...await Promise.all(rows.slice(i, i + 3).map(async (r) => {
         const props = Object.entries(r.properties);
-        let cover = file(r.cover);
-        if (!cover) { // first picture inside the page
-          const kids = await notion.blocks.children.list({ block_id: r.id, page_size: 30 });
-          cover = file(kids.results.find((b) => b.type === "image")?.image);
-        }
+        const content = await body(r.id);
+        const cover = r.cover ? await saveImage(file(r.cover), 640) : await thumbOf(firstImage(content));
         return {
           id: r.id.replace(/-/g, ""),
           title: plain(props.find(([, p]) => p.type === "title")?.[1].title),
@@ -106,7 +169,8 @@ async function fetchFeeds() {
           tags: props.filter(([, p]) => p.type === "multi_select").flatMap(([, p]) => p.multi_select)
             .filter((o) => o.name !== "Facebook").map((o) => ({ name: o.name, color: o.color })),
           source: plain(props.find(([n, p]) => n === "ที่มา" && p.type === "rich_text")?.[1].rich_text),
-          cover: await saveImage(cover),
+          cover,
+          content,
         };
         })));
         await sleep(1000);
