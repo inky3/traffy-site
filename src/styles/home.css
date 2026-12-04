@@ -122,3 +122,9 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .steps .num { grid-row: span 2; margin: 0; }
   .card { padding: 22px; }
 }
+/* hero: one big primary action, the agency link stays quiet */
+.actions { flex-direction: column; align-items: center; gap: 16px; }
+.btn-xl { height: 64px; padding: 0 40px; font-size: 20px; }
+.btn-text { color: var(--muted); font-weight: 500; font-size: 15px; }
+.btn-text:hover { color: var(--text); }
+@media (max-width: 640px) { .btn-xl { width: 100%; height: 60px; font-size: 18px; } }
