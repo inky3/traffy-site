@@ -1,11 +1,11 @@
 ---
-// Option 2: logo strip drifting sideways; greyscale until hovered
-import { awards } from "../data/home";
+// "ผลงาน Traffy Fondue": award logos drifting sideways (greyscale until hovered) + 3 award photos
+import { awards, highlights } from "../data/home";
 ---
-<section class="block awards-mq">
+<section class="block awards-mq" id="awards">
   <div class="wrap aw-head rv">
-    <h2><span class="big">{awards.length}</span> รางวัลที่ได้รับ</h2>
-    <p>ความเชื่อมั่นจากรางวัลระดับชาติและนานาชาติ</p>
+    <h2>ผลงาน Traffy Fondue</h2>
+    <p><b class="big">{awards.length}</b> รางวัลระดับชาติและนานาชาติ</p>
   </div>
   <div class="marquee logos" aria-label="รางวัลที่ได้รับ">
     <div class="track">
@@ -15,5 +15,13 @@ import { awards } from "../data/home";
         </ul>
       ))}
     </div>
+  </div>
+  <div class="wrap highlights">
+    {highlights.map((h, i) => (
+      <figure class="hl rv" style={`--d:${i}`}>
+        <img src={`${h.img}-960.webp`} srcset={`${h.img}-480.webp 480w, ${h.img}-960.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" alt={h.title} loading="lazy" decoding="async" />
+        <figcaption>{h.year && <span>{h.year}</span>}<b>{h.title}</b><small>{h.text}</small></figcaption>
+      </figure>
+    ))}
   </div>
 </section>

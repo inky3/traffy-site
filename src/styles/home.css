@@ -221,3 +221,17 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .logos li:hover img { filter: none; opacity: 1; }
 .demo-label { margin-top: 40px; color: var(--brand); font-weight: 600; }
 @media (max-width: 640px) { .aw-head { flex-direction: column; align-items: start; } .tl { grid-auto-columns: 70%; } .logos img { height: 56px; } }
+.aw-head .big { font-size: 1.4em; }
+.highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.hl { margin: 0; }
+.hl img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; background: var(--soft); }
+.hl figcaption { display: grid; gap: 2px; margin-top: 14px; }
+.hl figcaption span { color: var(--muted); font-size: 14px; }
+.hl figcaption b { font-size: 17px; line-height: 1.35; }
+.hl figcaption small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+/* open data banner */
+.opendata { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 32px 36px; border-radius: var(--radius); background: var(--soft); }
+.opendata small { color: var(--brand); font-weight: 600; }
+.opendata h3 { font-size: clamp(22px, 2.6vw, 30px); margin: 4px 0 6px; }
+.opendata p { margin: 0; color: var(--muted); max-width: 560px; }
+@media (max-width: 760px) { .highlights { grid-template-columns: 1fr; } .opendata { flex-direction: column; align-items: start; padding: 24px; } }

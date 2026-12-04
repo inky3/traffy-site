@@ -36,8 +36,10 @@ export const problemTypes = [
   "สุขภาพ & บัตรทอง", "ทุจริต", "เสนอแนะ", "คนเร่ร่อน", "ภัยออนไลน์", "สายสื่อสาร", "เผาในที่โล่ง", "แท็กซี่ / รถเมล์", "โรงเรียน", "อื่น ๆ",
 ];
 
+// open data, shown as its own banner (not a manual)
+export const openData = { title: "Bangkok.traffy.in.th", text: "ดูเรื่องที่ประชาชนแจ้งในพื้นที่ กทม. และสถานะการแก้ไข แบบข้อมูลเปิด", href: "https://bangkok.traffy.in.th/" };
+
 export const resources = [
-  { title: "Bangkok.traffy.in.th", text: "ข้อมูลการแจ้งปัญหาในพื้นที่ กทม. แบบเปิด", href: "https://bangkok.traffy.in.th/" },
   { title: "คู่มือการใช้งาน (สไลด์)", text: "แนะนำการใช้งาน Traffy Fondue", href: "https://canva.link/ptqte6elityukwe" },
   { title: "คู่มือสำหรับหน่วยงาน (สไลด์)", text: "เริ่มต้นใช้งานสำหรับเจ้าหน้าที่", href: "https://canva.link/9dmjuajhs1pjern" },
   { title: "Open Data API", text: "เอกสาร API ข้อมูลเปิด", href: `${SITE}/42b1ee1bcf19802fbc3af17c8b2e95c0` },
@@ -71,3 +73,10 @@ export const awards = [
   { name: "รางวัลประกาศเกียรติคุณ “ค่าของแผ่นดิน”", year: 2026 },
   { name: "รางวัลเลิศรัฐ ประเภทขยายผลมาตรฐานการบริการ", year: 2026 },
 ].map((a, i) => ({ ...a, logo: `/awards/${String(i).padStart(2, "0")}.webp` }));
+
+// three award moments shown as photos under the logo strip
+export const highlights = [
+  { img: "/awards/h1", year: 2564, title: "รางวัลนวัตกรรมแห่งชาติ", text: "ด้านสังคมและสิ่งแวดล้อม ประเภทหน่วยงานภาครัฐ รองชนะเลิศอันดับ 1" },
+  { img: "/awards/h2", year: 2565, title: "Prime Minister Award: Innovation for Crisis", text: "ประเภทองค์กร/บุคคล ที่ส่งเสริมประเด็นด้านการจัดการภัยพิบัติ" },
+  { img: "/awards/h3", year: null, title: "รางวัลบริการภาครัฐ ระดับดีเด่น", text: "ประเภทนวัตกรรมการบริการ ระบบบริหารจัดการปัญหาเมืองด้วยเทคโนโลยีและปัญญาประดิษฐ์" },
+];
