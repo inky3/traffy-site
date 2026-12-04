@@ -1,7 +1,6 @@
 ---
-// One page per news/activity item. Opened as an overlay from the cards,
-// but also a real page: shareable link, counted by analytics, indexed by Google.
-import Base from "../../layouts/Base.astro";
+// One page per news/activity item: shareable, indexed by Google.
+import Site from "../../layouts/Site.astro";
 import ItemBody from "../../components/ItemBody.astro";
 import { thDate } from "../../lib/notion";
 import { liveItem } from "../../lib/live";
@@ -12,23 +11,20 @@ if (!found) return new Response("not found", { status: 404 });
 const { r, page } = found;
 const description = (r.source ? `${r.source} · ` : "") + `${page.title} – Traffy Fondue`;
 ---
-<Base title={`${r.title} – Traffy Fondue`} description={description} image={r.cover}>
-  <main class="n-page no-cover">
-    <article class="n-item">
-      <nav class="n-breadcrumb"><a href={`/${page.slug}`} data-i18n={page.slug}>{page.title}</a></nav>
-      <h1 class="n-title n-item-title">{r.title}</h1>
-      <div class="n-meta">
-        {r.tags.map((t: any) => <span class={`n-pill n-${t.color}`}>{t.name}</span>)}
-        {r.date && <span class="n-meta-date">{thDate(r.date)}</span>}
+<Site title={`${r.title} – Traffy Fondue`} description={description} image={r.cover}>
+  <main class="wrap article">
+    <a class="back" href={`/${page.slug}`}>← {page.title}</a>
+    <div class="meta">
+      {r.date && <time datetime={r.date}>{thDate(r.date)}</time>}
+      {r.tags.map((t: any) => <span class="pill">{t.name}</span>)}
+    </div>
+    <h1>{r.title}</h1>
+    {(r.source || r.url) && (
+      <div class="source">
+        {r.source && <span>{r.source}</span>}
+        {r.url && <a class="btn btn-light btn-sm" href={r.url} target="_blank" rel="noopener">ดูโพสต์ต้นฉบับ ↗</a>}
       </div>
-      {(r.source || r.url) && (
-        <div class="n-source">
-          {r.source && <span class="n-source-name"><span class="n-source-dot" aria-hidden="true"></span>{r.source}</span>}
-          {r.url && <a class="n-source-btn" href={r.url}>ดูโพสต์ต้นฉบับ <span aria-hidden="true">↗</span></a>}
-        </div>
-      )}
-      <hr class="n-divider n-item-rule" />
-      <ItemBody nodes={r.content || []} />
-    </article>
+    )}
+    <div class="prose"><ItemBody nodes={r.content || []} /></div>
   </main>
-</Base>
+</Site>

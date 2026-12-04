@@ -1,0 +1,19 @@
+---
+// News / activity card: cover, date · first tag, title. data-* feed the search filter on /news.
+import { thDate } from "../lib/notion";
+interface Props { r: any; i?: number }
+const { r, i = 0 } = Astro.props;
+---
+<a class="post rv" style={`--d:${i % 3}`} href={`/item/${r.id}/`}
+  data-title={r.title.toLowerCase()} data-tags={r.tags.map((t: any) => t.name).join("|")}>
+  <div class="thumb">
+    {r.cover && <img src={r.cover.startsWith("/img/") ? `${r.cover}?w=960` : r.cover}
+      srcset={r.cover.startsWith("/img/") ? `${r.cover}?w=480 480w, ${r.cover}?w=960 960w` : undefined}
+      sizes="(max-width: 760px) 100vw, 380px" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.remove()" />}
+  </div>
+  <div class="meta">
+    {r.date && <time datetime={r.date}>{thDate(r.date)}</time>}
+    {r.tags?.[0] && <span>· {r.tags[0].name}</span>}
+  </div>
+  <h3>{r.title}</h3>
+</a>

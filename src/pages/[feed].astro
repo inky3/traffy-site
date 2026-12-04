@@ -1,7 +1,7 @@
 ---
-// /news and /activities: every item with instant search + tag filter (Notion sites can't do this)
-import Base from "../layouts/Base.astro";
-import Card from "../components/Card.astro";
+// /news and /activities: every item with instant search + tag filter
+import Site from "../layouts/Site.astro";
+import Post from "../components/Post.astro";
 import { FEED_PAGES } from "../lib/notion";
 import { liveFeeds } from "../lib/live";
 
@@ -9,33 +9,30 @@ export const prerender = false; // live from Notion, cached by Vercel (ISR)
 const page = FEED_PAGES.find((p) => p.slug === Astro.params.feed);
 if (!page) return new Response("not found", { status: 404 });
 const items = (await liveFeeds())[page.block] || [];
-const tags = [...new Map(items.flatMap((r: any) => r.tags).map((t: any) => [t.name, t])).values()] as any[];
+const tags = [...new Set(items.flatMap((r: any) => r.tags.map((t: any) => t.name)))] as string[];
 ---
-<Base title={`${page.title} – Traffy Fondue`} description={`${page.title} ล่าสุดจาก Traffy Fondue`}>
-  <main class="n-page no-cover">
-    <nav class="n-breadcrumb"><a href="/" data-i18n="back">กลับหน้าแรก</a></nav>
-    <h1 class="n-title" data-i18n={page.slug}>{page.title}</h1>
-
-    <div class="n-filter" role="search">
-      <input type="search" class="n-search" placeholder="ค้นหา…" data-i18n-ph="search" aria-label="ค้นหา" />
-      <div class="n-chips">
-        <button class="n-chip on" data-tag="" data-i18n="all">ทั้งหมด</button>
-        {tags.map((t) => <button class={`n-chip n-${t.color}`} data-tag={t.name}>{t.name}</button>)}
+<Site title={`${page.title} – Traffy Fondue`} description={`${page.title} ล่าสุดจาก Traffy Fondue`}>
+  <main class="wrap list">
+    <a class="back" href="/">← หน้าแรก</a>
+    <h1>{page.title}</h1>
+    <div class="filter" role="search">
+      <input type="search" class="search" placeholder="ค้นหา…" aria-label="ค้นหา" />
+      <div class="tags">
+        <button class="tag on" data-tag="">ทั้งหมด</button>
+        {tags.map((t) => <button class="tag" data-tag={t}>{t}</button>)}
       </div>
-      <p class="n-muted n-count"><span>{items.length}</span> <span data-i18n="results">รายการ</span></p>
     </div>
-
-    <div class="n-gallery">{items.map((r: any) => <Card r={r} />)}</div>
-    <p class="n-muted n-none" hidden data-i18n="empty">ไม่พบรายการที่ค้นหา</p>
+    <p class="count"><span>{items.length}</span> รายการ</p>
+    <div class="posts">{items.map((r: any, i: number) => <Post r={r} i={i} />)}</div>
+    <p class="empty none" hidden>ไม่พบรายการที่ค้นหา</p>
   </main>
-</Base>
-
+</Site>
 <script>
-  const q = document.querySelector<HTMLInputElement>(".n-search")!;
-  const chips = [...document.querySelectorAll<HTMLButtonElement>(".n-chip")];
-  const cards = [...document.querySelectorAll<HTMLElement>(".n-gallery .n-card")];
-  const count = document.querySelector(".n-count span")!;
-  const none = document.querySelector<HTMLElement>(".n-none")!;
+  const q = document.querySelector<HTMLInputElement>(".search")!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".tag")];
+  const cards = [...document.querySelectorAll<HTMLElement>(".posts .post")];
+  const count = document.querySelector(".count span")!;
+  const none = document.querySelector<HTMLElement>(".none")!;
   let tag = "";
   const apply = () => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -48,6 +45,5 @@ const tags = [...new Map(items.flatMap((r: any) => r.tags).map((t: any) => [t.na
   };
   q.addEventListener("input", apply);
   chips.forEach((b) => (b.onclick = () => { tag = b.dataset.tag!; chips.forEach((x) => x.classList.toggle("on", x === b)); apply(); }));
-  // ?q= deep link
-  const p = new URLSearchParams(location.search).get("q"); if (p) { q.value = p; apply(); }
+  const p = new URLSearchParams(location.search).get("q"); if (p) { q.value = p; apply(); } // ?q= deep link
 </script>

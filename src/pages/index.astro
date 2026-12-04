@@ -1,10 +1,11 @@
 ---
-// Home page (redesign): clean layout, text lives in src/data/home.ts,
+// Home page (redesign): text lives in src/data/home.ts,
 // news + activities come live from Notion (cached 1 hour, see astro.config.mjs).
-import "../styles/home.css";
-import { FEED_PAGES, thDate } from "../lib/notion";
+import Site from "../layouts/Site.astro";
+import Post from "../components/Post.astro";
+import { FEED_PAGES } from "../lib/notion";
 import { liveFeeds } from "../lib/live";
-import { REPORT_URL, hero, stats, steps, audiences, problemTypes, resources, footerLinks } from "../data/home";
+import { REPORT_URL, hero, stats, steps, audiences, problemTypes, resources } from "../data/home";
 
 export const prerender = false;
 const feeds = await liveFeeds();
@@ -16,32 +17,10 @@ const sections = [
   { id: "news", title: "ข่าวและสังคมออนไลน์", items: feed("news") },
   { id: "activities", title: "กิจกรรมและความก้าวหน้า", items: feed("activities") },
 ];
-const title = "Traffy Fondue – เจอปัญหาเมือง แจ้งได้ ง่ายนิดเดียว";
+const half = Math.ceil(problemTypes.length / 2);
+const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
 ---
-<!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title>
-  <meta name="description" content={hero.lead} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={hero.lead} />
-  <link rel="icon" href="/icon.png" />
-  <meta name="theme-color" content="#ffffff" />
-</head>
-<body>
-  <header class="nav">
-    <a class="brand" href="/"><img src="/icon.png" alt="" width="28" height="28" /><span>Traffy Fondue</span></a>
-    <nav aria-label="เมนูหลัก">
-      <a href="#news">ข่าว</a>
-      <a href="#activities">กิจกรรม</a>
-      <a href="#who">ใครใช้ได้</a>
-      <a href="#resources">คู่มือ</a>
-    </nav>
-    <a class="btn btn-dark btn-sm" href={REPORT_URL}>แจ้งปัญหา</a>
-  </header>
-
+<Site title="Traffy Fondue – เจอปัญหาเมือง แจ้งได้ ง่ายนิดเดียว" description={hero.lead}>
   <main>
     <section class="hero wrap">
       <p class="eyebrow">{hero.eyebrow}</p>
@@ -54,64 +33,46 @@ const title = "Traffy Fondue – เจอปัญหาเมือง แจ�
     </section>
 
     <section class="stats wrap" aria-label="ตัวเลขผลงาน">
-      {stats.map((s, i) => (
-        <div class="stat rv" style={`--d:${i}`}><b>{s.value}</b><span>{s.label}</span></div>
-      ))}
+      {stats.map((s, i) => <div class="stat rv" style={`--d:${i}`}><b>{s.value}</b><span>{s.label}</span></div>)}
     </section>
 
     <section class="wrap block">
       <h2 class="rv">แจ้งง่ายใน 3 ขั้นตอน</h2>
       <ol class="steps">
-        {steps.map((s, i) => (
-          <li class="card rv" style={`--d:${i}`}><span class="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
-        ))}
+        {steps.map((s, i) => <li class="card rv" style={`--d:${i}`}><span class="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
       </ol>
     </section>
 
     {sections.map((sec) => (
       <section class="wrap block" id={sec.id}>
-        <div class="head rv">
-          <h2>{sec.title}</h2>
-          <a class="more" href={`/${sec.id}`}>ดูทั้งหมด →</a>
-        </div>
-        {sec.items.length ? (
-          <div class="posts">
-            {sec.items.map((r: any, i: number) => (
-              <a class="post rv" style={`--d:${i}`} href={`/item/${r.id}/`}>
-                <div class="thumb">
-                  <img src={`${r.cover}?w=960`} srcset={`${r.cover}?w=480 480w, ${r.cover}?w=960 960w`}
-                    sizes="(max-width: 760px) 100vw, 380px" alt="" loading="lazy" decoding="async"
-                    onerror="this.onerror=null;this.remove()" />
-                </div>
-                <div class="meta">
-                  {r.date && <time datetime={r.date}>{thDate(r.date)}</time>}
-                  {r.tags?.[0] && <span>· {r.tags[0].name}</span>}
-                </div>
-                <h3>{r.title}</h3>
-              </a>
-            ))}
-          </div>
-        ) : <p class="empty">ยังไม่มีรายการ</p>}
+        <div class="head rv"><h2>{sec.title}</h2><a class="more" href={`/${sec.id}`}>ดูทั้งหมด →</a></div>
+        {sec.items.length ? <div class="posts">{sec.items.map((r: any, i: number) => <Post r={r} i={i} />)}</div> : <p class="empty">ยังไม่มีรายการ</p>}
       </section>
     ))}
 
     <section class="wrap block" id="who">
       <h2 class="rv">ใครใช้ Traffy Fondue ได้บ้าง</h2>
-      <div class="grid3">
+      <div class="who">
         {audiences.map((a, i) => (
-          <div class="card rv" style={`--d:${i}`}>
-            <h3>{a.title}</h3>
-            <ul>{a.items.map((t) => <li>{t}</li>)}</ul>
-          </div>
+          <div class="rv" style={`--d:${i}`}><span class="idx">0{i + 1}</span><h3>{a.title}</h3><p>{a.text}</p></div>
         ))}
       </div>
     </section>
 
-    <section class="wrap block">
-      <h2 class="rv">30 ประเภทปัญหาที่รับแจ้ง</h2>
-      <ul class="chips rv">
-        {problemTypes.map((t, i) => <li><span>{i + 1}</span>{t}</li>)}
-      </ul>
+    <section class="block types">
+      <div class="wrap types-head rv">
+        <h2><span class="big">30</span> ประเภทปัญหาที่รับแจ้ง</h2>
+        <p>ตั้งแต่ถนน ไฟฟ้า น้ำท่วม ไปจนถึงภัยออนไลน์ แจ้งได้ในที่เดียว</p>
+      </div>
+      <div class="marquee" aria-label="ประเภทปัญหาที่รับแจ้ง">
+        {rows.map((row, r) => (
+          <div class={`track ${r ? "rev" : ""}`}>
+            {/* the list is repeated once so the loop is seamless; the copy is hidden from screen readers */}
+            <ul>{row.map((t) => <li>{t}</li>)}</ul>
+            <ul aria-hidden="true">{row.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        ))}
+      </div>
     </section>
 
     <section class="wrap block" id="resources">
@@ -131,20 +92,4 @@ const title = "Traffy Fondue – เจอปัญหาเมือง แจ�
       <a class="btn btn-light" href={REPORT_URL}>แจ้งปัญหาเลย</a>
     </section>
   </main>
-
-  <footer class="footer wrap">
-    <div class="brand"><img src="/icon.png" alt="" width="24" height="24" /><span>Traffy Fondue</span></div>
-    <nav aria-label="ลิงก์อื่น ๆ">{footerLinks.map((l) => <a href={l.href}>{l.title}</a>)}</nav>
-    <p>© Traffy Fondue · พัฒนาโดย สวทช.</p>
-  </footer>
-
-  <script is:inline>
-    // fade sections in as they scroll into view (content stays visible without JS / with reduced motion)
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-      document.documentElement.classList.add("js-rv");
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll(".rv").forEach((el) => io.observe(el));
-    }
-  </script>
-</body>
-</html>
+</Site>
