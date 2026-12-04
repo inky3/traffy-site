@@ -1,0 +1,59 @@
+---
+// "แจ้งง่ายใน 3 ขั้นตอน": a LINE chat that plays itself next to the 3 steps.
+// Each message belongs to a step (data-step); the matching card lights up while it plays.
+import { steps } from "../data/home";
+const pin = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>`;
+---
+<section class="wrap block how">
+  <h2 class="rv">แจ้งง่ายใน 3 ขั้นตอน</h2>
+  <div class="how-grid">
+    <div class="phone rv" aria-hidden="true">
+      <div class="phone-top"><span class="ph-av">TF</span><b>Traffy Fondue</b><span class="ph-dots">⋯</span></div>
+      <div class="chat">
+        <div class="msg me" data-step="0">แจ้งเรื่องใหม่</div>
+        <div class="msg bot" data-step="0">กรุณาแชร์ตำแหน่งที่พบปัญหา<div class="chips2"><span>{pin && <Fragment set:html={pin} />} แชร์ตำแหน่ง</span></div></div>
+        <div class="msg me map" data-step="0"><div class="map-box"><i></i></div><small>ถ.พหลโยธิน แขวงคลองหนึ่ง</small></div>
+        <div class="msg me" data-step="0">ฝาท่อชำรุด เป็นหลุมกลางทางเท้า 🕳️</div>
+        <div class="msg me photo" data-step="0"><div class="ph-img"></div></div>
+        <div class="msg bot" data-step="1">เลือกหน่วยงานที่รับผิดชอบ
+          <ol class="agency"><li><b>สำนักงานเขต</b><span>เลือก</span></li><li><b>กรมทางหลวง</b><span>เลือก</span></li></ol>
+        </div>
+        <div class="msg bot ticket" data-step="1"><b>ยืนยันรับเรื่องเข้าระบบ</b><small>เลขเรื่อง #2026-ABC12</small><span class="st wait">● รอรับเรื่อง</span></div>
+        <div class="msg bot" data-step="2">อัปเดตสถานะเรื่อง #2026-ABC12<span class="st go">● กำลังดำเนินการ</span></div>
+        <div class="msg bot" data-step="2">✅ หน่วยงานแก้ไขเรียบร้อยแล้ว<span class="st done">● เสร็จสิ้น</span></div>
+      </div>
+      <div class="phone-bar"><span>ดูเรื่องแจ้ง</span><span>แจ้งเรื่องใหม่</span></div>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="card step rv" style={`--d:${i}`} data-step={i}><span class="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+      ))}
+    </ol>
+  </div>
+  <p class="how-note">ตัวอย่างจำลองการแจ้งเรื่องผ่าน LINE</p>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector(".how");
+    const msgs = [...root.querySelectorAll(".msg")];
+    const cards = [...root.querySelectorAll(".step")];
+    const chat = root.querySelector(".chat");
+    const light = (n) => cards.forEach((c) => c.classList.toggle("active", c.dataset.step === String(n)));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { msgs.forEach((m) => m.classList.add("show")); return; }
+    let timer, i = 0, running = false;
+    const tick = () => {
+      if (i === msgs.length) { timer = setTimeout(() => { msgs.forEach((m) => m.classList.remove("show")); chat.scrollTop = 0; i = 0; tick(); }, 2600); return; }
+      const m = msgs[i++];
+      light(m.dataset.step);
+      m.classList.add("show");
+      chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+      timer = setTimeout(tick, m.classList.contains("me") ? 900 : 1500);
+    };
+    // play only while the section is on screen
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; tick(); }
+      else if (!e.isIntersecting && running) { running = false; clearTimeout(timer); }
+    }, { threshold: 0.35 }).observe(root);
+  })();
+</script>

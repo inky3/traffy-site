@@ -3,10 +3,11 @@
 // news + activities come live from Notion (cached 1 hour, see astro.config.mjs).
 import Site from "../layouts/Site.astro";
 import Post from "../components/Post.astro";
+import ChatDemo from "../components/ChatDemo.astro";
 import AwardsMarquee from "../components/AwardsMarquee.astro";
 import { FEED_PAGES } from "../lib/notion";
 import { liveFeeds } from "../lib/live";
-import { REPORT_URL, hero, stats, steps, audiences, problemTypes, resources } from "../data/home";
+import { REPORT_URL, hero, stats, audiences, problemTypes, resources } from "../data/home";
 
 export const prerender = false;
 const feeds = await liveFeeds();
@@ -35,7 +36,10 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
       <h1 set:html={hero.title.replace("\n", "<br />")} />
       <p class="lead">{hero.lead}</p>
       <div class="actions">
-        <a class="btn btn-dark btn-xl" href={REPORT_URL}>แจ้งปัญหาผ่าน LINE</a>
+        <a class="btn btn-dark btn-xl shout" href={REPORT_URL}>
+          <span class="mega" aria-hidden="true"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5v3a1 1 0 0 0 1 1h3l9 4.5V5L7 9.5H4a1 1 0 0 0-1 1Z"/><path d="m7 14.5 1.8 5h2.4l-1.4-4"/><path class="w1" d="M19 10a2.5 2.5 0 0 1 0 4"/><path class="w2" d="M21.5 7.5a6 6 0 0 1 0 9"/><path class="w3" d="M24 5a9.5 9.5 0 0 1 0 14"/></svg></span>
+          แจ้งปัญหาผ่าน LINE
+        </a>
         <a class="btn-text" href={hero.agency}>สำหรับหน่วยงาน →</a>
       </div>
     </section>
@@ -45,12 +49,7 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
     </section>
 
 
-    <section class="wrap block">
-      <h2 class="rv">แจ้งง่ายใน 3 ขั้นตอน</h2>
-      <ol class="steps">
-        {steps.map((s, i) => <li class="card rv" style={`--d:${i}`}><span class="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
-      </ol>
-    </section>
+    <ChatDemo />
 
     {sections.map((sec) => (
       <section class="wrap block" id={sec.id}>
