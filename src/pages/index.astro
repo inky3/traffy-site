@@ -6,7 +6,7 @@ import Post from "../components/Post.astro";
 import AwardsMarquee from "../components/AwardsMarquee.astro";
 import { FEED_PAGES } from "../lib/notion";
 import { liveFeeds } from "../lib/live";
-import { REPORT_URL, hero, stats, steps, audiences, problemTypes, resources, openData } from "../data/home";
+import { REPORT_URL, hero, stats, steps, audiences, problemTypes, resources } from "../data/home";
 
 export const prerender = false;
 const feeds = await liveFeeds();
@@ -24,7 +24,7 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
 <Site title="Traffy Fondue – เจอปัญหาเมือง แจ้งได้ ง่ายนิดเดียว" description={hero.lead}>
   <main>
     <section class="hero wrap">
-      <p class="eyebrow">{hero.eyebrow}</p>
+      <p class="eyebrow"><span>{hero.eyebrow}</span></p>
       <h1 set:html={hero.title.replace("\n", "<br />")} />
       <p class="lead">{hero.lead}</p>
       <div class="actions">
@@ -34,10 +34,9 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
     </section>
 
     <section class="stats wrap" aria-label="ตัวเลขผลงาน">
-      {stats.map((s, i) => <div class="stat rv" style={`--d:${i}`}><b>{s.value}</b><span>{s.label}</span></div>)}
+      {stats.map((s) => <div class="stat"><b>{s.value}</b><span>{s.label}</span></div>)}
     </section>
 
-    <AwardsMarquee />
 
     <section class="wrap block">
       <h2 class="rv">แจ้งง่ายใน 3 ขั้นตอน</h2>
@@ -52,6 +51,8 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
         {sec.items.length ? <div class="posts">{sec.items.map((r: any, i: number) => <Post r={r} i={i} />)}</div> : <p class="empty">ยังไม่มีรายการ</p>}
       </section>
     ))}
+
+    <AwardsMarquee />
 
     <section class="wrap block" id="who">
       <h2 class="rv">ใครใช้ Traffy Fondue ได้บ้าง</h2>
@@ -78,12 +79,6 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
       </div>
     </section>
 
-    <section class="wrap">
-      <a class="opendata rv" href={openData.href} target="_blank" rel="noopener">
-        <div><small>ข้อมูลเปิด</small><h3>{openData.title}</h3><p>{openData.text}</p></div>
-        <span class="btn btn-dark btn-sm">เปิดดู ↗</span>
-      </a>
-    </section>
 
     <section class="wrap block" id="resources">
       <h2 class="rv">คู่มือการใช้งาน</h2>

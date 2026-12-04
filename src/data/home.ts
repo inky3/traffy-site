@@ -74,9 +74,3 @@ export const awards = [
   { name: "รางวัลเลิศรัฐ ประเภทขยายผลมาตรฐานการบริการ", year: 2026 },
 ].map((a, i) => ({ ...a, logo: `/awards/${String(i).padStart(2, "0")}.webp` }));
 
-// three award moments shown as photos under the logo strip
-export const highlights = [
-  { img: "/awards/h1", year: 2564, title: "รางวัลนวัตกรรมแห่งชาติ", text: "ด้านสังคมและสิ่งแวดล้อม ประเภทหน่วยงานภาครัฐ รองชนะเลิศอันดับ 1" },
-  { img: "/awards/h2", year: 2565, title: "Prime Minister Award: Innovation for Crisis", text: "ประเภทองค์กร/บุคคล ที่ส่งเสริมประเด็นด้านการจัดการภัยพิบัติ" },
-  { img: "/awards/h3", year: null, title: "รางวัลบริการภาครัฐ ระดับดีเด่น", text: "ประเภทนวัตกรรมการบริการ ระบบบริหารจัดการปัญหาเมืองด้วยเทคโนโลยีและปัญญาประดิษฐ์" },
-];
