@@ -1,0 +1,56 @@
+// Text and links on the home page. Edit here; news and activities come live from Notion.
+const SITE = "https://salt-beanie-d24.notion.site"; // Notion sub-pages until they move into this site
+
+export const REPORT_URL = "https://lin.ee/pRPBNq2"; // "แจ้งปัญหา" → LINE @traffyfondue
+
+export const hero = {
+  eyebrow: "ครม. มีมติเห็นชอบให้ขยายผลการใช้งาน · 22 ก.ย. 69",
+  title: "เจอปัญหาเมือง\nแจ้งได้ ง่ายนิดเดียว",
+  lead: "Traffy Fondue แพลตฟอร์มรับแจ้งและบริหารจัดการปัญหาเมือง ส่งเรื่องถึงหน่วยงานที่รับผิดชอบ และติดตามได้จนแก้เสร็จ พัฒนาโดย สวทช.",
+  citizen: `${SITE}/42b1ee1bcf198006a697c17869363d55`,
+  agency: `${SITE}/42b1ee1bcf1980ed9275e546ef19f90e`,
+};
+
+// TODO: real numbers from the team. Shown as-is until replaced.
+export const stats = [
+  { value: "X,XXX,XXX", label: "เรื่องที่ได้รับแจ้ง" },
+  { value: "X,XXX", label: "หน่วยงานที่ใช้งาน" },
+  { value: "XX%", label: "เรื่องที่แก้ไขแล้ว" },
+];
+
+export const steps = [
+  { title: "ถ่ายรูป แจ้งผ่าน LINE", text: "เพิ่มเพื่อน @traffyfondue แล้วส่งรูปพร้อมตำแหน่ง ไม่ต้องลงแอปเพิ่ม" },
+  { title: "ส่งถึงหน่วยงานอัตโนมัติ", text: "ระบบส่งเรื่องให้หน่วยงานที่ดูแลพื้นที่และประเภทปัญหานั้น" },
+  { title: "ติดตามจนแก้เสร็จ", text: "ดูสถานะได้ตลอด และได้รับแจ้งเมื่อหน่วยงานดำเนินการแล้ว" },
+];
+
+export const audiences = [
+  { title: "ภาครัฐ", items: ["กรุงเทพมหานคร ผ่านสำนักงานเขตต่าง ๆ", "สำนัก/กรม ระดับจังหวัด เช่น กรมทางหลวง, ปภ.", "เทศบาลและ อบต. ในพื้นที่", "หน่วยงานรัฐที่รับผิดชอบปัญหาเฉพาะด้าน"] },
+  { title: "หน่วยงานระดับท้องถิ่น", items: ["สำนักงานเขต/เทศบาลตามพื้นที่ที่เกิดปัญหา", "องค์การบริหารส่วนตำบล (อบต.)", "หน่วยสนับสนุนในพื้นที่ เช่น ไฟฟ้า ประปา สาธารณูปโภค"] },
+  { title: "ภาคเอกชน / นิติบุคคล", items: ["องค์กรที่ลงทะเบียนเพื่อรับเรื่องภายในสถานที่ของตนเอง", "อาคารสำนักงาน โครงการจัดสรร ฯลฯ"] },
+];
+
+export const problemTypes = [
+  "ถนน", "ไฟฟ้า", "ประปา", "ทางเท้า", "ความสะอาด", "น้ำท่วม", "เสียง", "ต้นไม้", "ความช่วยเหลือ", "อุปกรณ์ชำรุด",
+  "จราจร", "ฝุ่นควัน & PM2.5", "สัตว์", "จุดเสี่ยง", "ผู้พิการ + ใช้ล้อ", "ควันดำ", "ยาเสพติด", "ไฟป่า", "อาคารชำรุด", "ขึ้นทะเบียน & สำรวจ",
+  "สุขภาพ & บัตรทอง", "ทุจริต", "เสนอแนะ", "คนเร่ร่อน", "ภัยออนไลน์", "สายสื่อสาร", "เผาในที่โล่ง", "แท็กซี่ / รถเมล์", "โรงเรียน", "อื่น ๆ",
+];
+
+export const resources = [
+  { title: "Bangkok.traffy.in.th", text: "ข้อมูลการแจ้งปัญหาในพื้นที่ กทม. แบบเปิด", href: "https://bangkok.traffy.in.th/" },
+  { title: "คู่มือการใช้งาน (สไลด์)", text: "แนะนำการใช้งาน Traffy Fondue", href: "https://canva.link/ptqte6elityukwe" },
+  { title: "คู่มือสำหรับหน่วยงาน (สไลด์)", text: "เริ่มต้นใช้งานสำหรับเจ้าหน้าที่", href: "https://canva.link/9dmjuajhs1pjern" },
+  { title: "Open Data API", text: "เอกสาร API ข้อมูลเปิด", href: `${SITE}/42b1ee1bcf19802fbc3af17c8b2e95c0` },
+  { title: "Exchange API", text: "เชื่อมต่อระบบของหน่วยงาน", href: `${SITE}/42b1ee1bcf19801cb7cbe82d088e7359` },
+];
+
+export const footerLinks = [
+  { title: "สำหรับประชาชน", href: hero.citizen },
+  { title: "สำหรับหน่วยงาน", href: hero.agency },
+  { title: "การต่อยอด", href: `${SITE}/42b1ee1bcf198033a275db4b294ec719` },
+  { title: "ประกาศ", href: `${SITE}/42b1ee1bcf198024a55ffb224bbe23f2` },
+  { title: "ศูนย์ข้อมูล", href: `${SITE}/42b1ee1bcf1980a0a549e9fcf2985541` },
+  { title: "แจ้งปัญหาการใช้งาน / เสนอแนะ", href: `${SITE}/42b1ee1bcf1980dfab63dc74db5b6b99` },
+  { title: "Term of Use", href: `${SITE}/42b1ee1bcf1980b7b97ecd8dab5144ef` },
+  { title: "Privacy Policy", href: `${SITE}/42b1ee1bcf19809db95ec3028395ebca` },
+];
