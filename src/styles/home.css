@@ -129,13 +129,6 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .btn-text:hover { color: var(--text); }
 @media (max-width: 640px) { .btn-xl { width: 100%; height: 60px; font-size: 18px; } }
 
-/* who can use it: three quiet columns split by hairlines */
-.who { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
-.who > div { padding: 28px 28px 8px 0; }
-.who > div + div { padding-left: 28px; border-left: 1px solid var(--line); }
-.who .idx { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.who h3 { font-size: clamp(24px, 2.6vw, 32px); margin: 8px 0 10px; }
-.who p { margin: 0; color: var(--muted); }
 
 /* 30 types: two slow rows of pills drifting in opposite directions */
 .types-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
@@ -145,7 +138,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .marquee { display: grid; gap: 10px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .track { display: flex; width: max-content; animation: drift 60s linear infinite; }
 .track.rev { animation-direction: reverse; }
-.marquee:hover .track { animation-play-state: paused; }
+.logos:hover .track { animation-play-state: paused; } /* awards pause to read; the 30-type strip keeps moving */
 .track ul { display: flex; gap: 10px; margin: 0; padding: 0 10px 0 0; list-style: none; }
 .track li { padding: 12px 20px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; font-size: 16px; }
 @keyframes drift { to { transform: translateX(-50%); } }
@@ -198,7 +191,6 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .n-facade-open { display: inline-block; margin-top: 8px; color: var(--muted); font-size: 14px; }
 .n-facade-wrap[style] { height: auto !important; }
 
-@media (max-width: 900px) { .who { grid-template-columns: 1fr; } .who > div, .who > div + div { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--line); } }
 @media (max-width: 640px) { .types-head { flex-direction: column; align-items: start; } .prose .n-columns { flex-direction: column; } }
 
 /* awards */
@@ -217,10 +209,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .logos .track { animation-duration: 45s; }
 .logos ul { gap: 56px; padding-right: 56px; align-items: center; }
 .logos li { border: 0; padding: 0; }
-.logos img { height: 72px; width: auto; filter: grayscale(1); opacity: .6; transition: filter .3s, opacity .3s; }
+.logos img { filter: grayscale(1); opacity: .6; }
 .logos li:hover img { filter: none; opacity: 1; }
 .demo-label { margin-top: 40px; color: var(--brand); font-weight: 600; }
-@media (max-width: 640px) { .aw-head { flex-direction: column; align-items: start; } .tl { grid-auto-columns: 70%; } .logos img { height: 56px; } }
+@media (max-width: 640px) { .aw-head { flex-direction: column; align-items: start; } .tl { grid-auto-columns: 70%; } }
 .aw-head .big { font-size: 1.4em; }
 /* open data banner */
 .opendata { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 32px 36px; border-radius: var(--radius); background: var(--soft); }
@@ -255,19 +247,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 @keyframes shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 
 /* award logos: buttons + one detail box */
-.aw { display: block; padding: 6px; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .aw:focus-visible { outline: 2px solid var(--text); }
 .logos .track { padding-block: 8px; }
 .logos.hold .track { animation-play-state: paused; }
-.aw.on img { filter: none; opacity: 1; transform: scale(1.06); }
 .logos img { transition: filter .3s, opacity .3s, transform .3s; }
-.aw-box { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 4px 18px; max-width: 560px; margin: 20px auto 40px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; transition: box-shadow .3s, border-color .3s; }
-.aw-box img { width: 64px; height: 48px; object-fit: contain; }
-.aw-box small { color: var(--brand); font-weight: 600; }
-.aw-box b { display: block; font-size: 16px; line-height: 1.4; }
-.aw-box .aw-hint { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-.aw-box.on { border-color: var(--text); box-shadow: 0 10px 30px rgb(0 0 0 / .06); }
-.aw-box.on .aw-hint { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .eyebrow::after { animation: none; } ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
@@ -302,18 +285,11 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .post .thumb { grid-row: span 2; aspect-ratio: 4 / 3; border-radius: 12px; background-size: 32px; }
   .post .meta { margin: 0 0 2px; font-size: 12px; }
   .post h3 { font-size: 15px; -webkit-line-clamp: 3; }
-  .who > div, .who > div + div { padding: 16px 0; }
-  .who h3 { font-size: 20px; margin: 2px 0 4px; }
-  .who p { font-size: 14px; }
   .types-head { margin-bottom: 16px; }
   .types-head p { font-size: 14px; }
   .track li { padding: 8px 14px; font-size: 14px; }
-  .logos img { height: 44px; }
   .logos ul { gap: 28px; padding-right: 28px; }
-  .aw-box { grid-template-columns: 48px 1fr; padding: 12px 14px; margin: 12px 0 24px; }
-  .aw-box img { width: 48px; height: 36px; }
-  .aw-box b { font-size: 14px; }
-  .opendata { padding: 20px; gap: 14px; }
+        .opendata { padding: 20px; gap: 14px; }
   .opendata h3 { font-size: 20px; }
   .opendata p { font-size: 14px; }
   .link { padding: 16px 18px; border-radius: 16px; }
@@ -329,4 +305,43 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .list .posts { row-gap: 0; }
   .prose { font-size: 16px; }
   .footer { font-size: 13px; }
+}
+
+/* award logos: hovering / tapping turns the logo into a framed card with name + year, same size */
+.logos .track { padding-block: 14px; }
+.logos ul { gap: 20px; padding-right: 20px; }
+.aw { position: relative; display: grid; place-items: center; width: 190px; height: 104px; padding: 8px; border: 1px solid transparent; border-radius: 16px; background: none; cursor: pointer; font: inherit; color: inherit; transition: border-color .25s, background .25s, box-shadow .25s; }
+.aw img { max-width: 150px; max-height: 72px; width: auto; height: auto; transition: transform .3s, filter .3s, opacity .3s; }
+.aw .cap { position: absolute; inset: auto 10px 8px; display: grid; font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--text); opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.aw .cap small { display: block; color: var(--brand); font-weight: 700; font-size: 11px; }
+.aw:hover, .aw:focus-visible, .aw.on { border-color: var(--text); background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .08); outline: none; }
+.aw:hover img, .aw:focus-visible img, .aw.on img { filter: none; opacity: 1; transform: translateY(-20px) scale(.72); }
+.aw:hover .cap, .aw:focus-visible .cap, .aw.on .cap { opacity: 1; transform: none; }
+.awards-mq .opendata { margin-top: 24px; }
+
+/* who: three cards with an icon, a line, and real examples */
+.who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.who-card { position: relative; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); transition: transform .3s, box-shadow .3s, border-color .3s; }
+.who-card:hover { transform: translateY(-4px); border-color: var(--text); box-shadow: 0 14px 34px rgb(0 0 0 / .07); }
+.who-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 24px; border-radius: 14px; background: var(--soft); color: var(--text); transition: background .3s, color .3s; }
+.who-icon svg { width: 28px; height: 28px; }
+.who-card:hover .who-icon { background: var(--brand); color: #fff; }
+.who-card h3 { font-size: 26px; margin-bottom: 8px; }
+.who-card p { margin: 0; color: var(--muted); }
+.who-card ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
+.who-card li { padding: 4px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; }
+@media (max-width: 900px) { .who { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .who-card { padding: 18px; display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; }
+  .who-icon { width: 44px; height: 44px; margin: 0; grid-row: span 3; border-radius: 12px; }
+  .who-icon svg { width: 22px; height: 22px; }
+  .who-card h3 { font-size: 18px; margin-bottom: 2px; }
+  .who-card p { font-size: 14px; }
+  .who-card ul { margin-top: 10px; }
+  .who-card li { font-size: 12px; padding: 3px 10px; }
+  .aw { width: 140px; height: 84px; }
+  .aw img { max-width: 110px; max-height: 52px; }
+  .aw .cap { font-size: 10.5px; -webkit-line-clamp: 2; }
+  .aw:hover img, .aw.on img { transform: translateY(-16px) scale(.66); }
 }

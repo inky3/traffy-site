@@ -1,5 +1,5 @@
 ---
-// "ผลงาน Traffy Fondue": award logos drifting sideways; hover / tap one to see what it is
+// "ผลงาน Traffy Fondue": award logos drifting sideways; hover / tap one to see its name and year in place
 import { awards, openData } from "../data/home";
 ---
 <section class="block awards-mq" id="awards">
@@ -12,8 +12,9 @@ import { awards, openData } from "../data/home";
       {[0, 1].map((copy) => (
         <ul aria-hidden={copy ? "true" : undefined}>
           {awards.map((a, i) => (
-            <li><button class="aw" data-i={i} tabindex={copy ? -1 : 0} aria-label={`${a.name} ปี ${a.year}`}>
+            <li><button class="aw" tabindex={copy ? -1 : 0} aria-label={`${a.name} ปี ${a.year}`}>
               <img src={a.logo} alt="" loading="lazy" decoding="async" />
+              <span class="cap"><small>{a.year}</small>{a.name}</span>
             </button></li>
           ))}
         </ul>
@@ -21,32 +22,18 @@ import { awards, openData } from "../data/home";
     </div>
   </div>
   <div class="wrap">
-    <div class="aw-box" aria-live="polite">
-      <img src={awards[0].logo} alt="" />
-      <div><small>ปี <span data-f="year">{awards[0].year}</span></small><b data-f="name">{awards[0].name}</b></div>
-      <p class="aw-hint">ชี้หรือแตะโลโก้เพื่อดูรายละเอียด</p>
-    </div>
     <a class="opendata rv" href={openData.href} target="_blank" rel="noopener">
       <div><small>ข้อมูลเปิด</small><h3>{openData.title}</h3><p>{openData.text}</p></div>
       <span class="btn btn-dark btn-sm">เปิดดู ↗</span>
     </a>
   </div>
-  <script is:inline define:vars={{ awards }}>
-    const box = document.querySelector(".aw-box");
-    const strip = document.querySelector(".logos");
-    const show = (b) => {
-      const a = awards[b.dataset.i];
-      box.querySelector("img").src = a.logo;
-      box.querySelector('[data-f="name"]').textContent = a.name;
-      box.querySelector('[data-f="year"]').textContent = a.year;
-      box.classList.add("on");
+  <script is:inline>
+    // phones have no hover: a tap shows the name/year in place and holds the strip still
+    document.querySelector(".logos").addEventListener("click", (e) => {
+      const b = e.target.closest(".aw"); if (!b) return;
+      const on = !b.classList.contains("on");
       document.querySelectorAll(".aw.on").forEach((x) => x.classList.remove("on"));
-      document.querySelectorAll(`.aw[data-i="${b.dataset.i}"]`).forEach((x) => x.classList.add("on"));
-    };
-    strip.addEventListener("pointerover", (e) => { const b = e.target.closest(".aw"); if (b) show(b); });
-    strip.addEventListener("focusin", (e) => { const b = e.target.closest(".aw"); if (b) show(b); });
-    // tap on phones: keep the strip still while a logo is selected
-    strip.addEventListener("click", (e) => { const b = e.target.closest(".aw"); if (b) { show(b); strip.classList.add("hold"); } });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".logos")) strip.classList.remove("hold"); });
+      b.classList.toggle("on", on); b.closest(".logos").classList.toggle("hold", on);
+    });
   </script>
 </section>

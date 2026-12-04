@@ -18,6 +18,13 @@ const sections = [
   { id: "news", title: "ข่าวและสังคมออนไลน์", items: feed("news") },
   { id: "activities", title: "กิจกรรมและความก้าวหน้า", items: feed("activities") },
 ];
+// simple line icons for the "who" cards
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const icons: Record<string, string> = {
+  gov: svg('<path d="M3 10 12 4l9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>'),
+  local: svg('<path d="M4 20V10l5-4 5 4v10M14 20v-7h6v7M2 20h20M8 14h2"/>'),
+  private: svg('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M11 21v-3h2v3"/>'),
+};
 const half = Math.ceil(problemTypes.length / 2);
 const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
 ---
@@ -58,7 +65,12 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
       <h2 class="rv">ใครใช้ Traffy Fondue ได้บ้าง</h2>
       <div class="who">
         {audiences.map((a, i) => (
-          <div class="rv" style={`--d:${i}`}><span class="idx">0{i + 1}</span><h3>{a.title}</h3><p>{a.text}</p></div>
+          <article class="who-card rv" style={`--d:${i}`}>
+            <span class="who-icon" aria-hidden="true" set:html={icons[a.icon]} />
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+            <ul>{a.examples.map((e) => <li>{e}</li>)}</ul>
+          </article>
         ))}
       </div>
     </section>
@@ -66,7 +78,6 @@ const rows = [problemTypes.slice(0, half), problemTypes.slice(half)];
     <section class="block types">
       <div class="wrap types-head rv">
         <h2><span class="big">30</span> ประเภทปัญหาที่รับแจ้ง</h2>
-        <p>ตั้งแต่ถนน ไฟฟ้า น้ำท่วม ไปจนถึงภัยออนไลน์ แจ้งได้ในที่เดียว</p>
       </div>
       <div class="marquee" aria-label="ประเภทปัญหาที่รับแจ้ง">
         {rows.map((row, r) => (
