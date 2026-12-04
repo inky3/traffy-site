@@ -54,3 +54,20 @@ export const footerLinks = [
   { title: "Term of Use", href: `${SITE}/42b1ee1bcf1980b7b97ecd8dab5144ef` },
   { title: "Privacy Policy", href: `${SITE}/42b1ee1bcf19809db95ec3028395ebca` },
 ];
+
+// logos cut from the "Awards & Achievements" banner (public/awards/NN.webp); swap for original logo files later
+export const awards = [
+  { name: "Asia Pacific ICT Alliance Awards (APICTA)", year: 2019 },
+  { name: "Thailand ICT Awards (TICTA)", year: 2019 },
+  { name: "Galileo & Copernicus Innovation Challenge", year: 2019 },
+  { name: "7 Innovation Awards", year: 2020 },
+  { name: "National Innovation Awards", year: 2021 },
+  { name: "Prime Minister Award: Innovation for Crisis", year: 2022 },
+  { name: "Prime Minister's TRIUP Award for Research Utilization with High Impact", year: 2022 },
+  { name: "รางวัลเลิศรัฐ ประเภทนวัตกรรมการบริการ", year: 2022 },
+  { name: "Creative Excellence Awards (CE Awards)", year: 2023 },
+  { name: "Thailand Green Design Awards", year: 2023 },
+  { name: "Thailand Triple S Award", year: 2025 },
+  { name: "รางวัลประกาศเกียรติคุณ “ค่าของแผ่นดิน”", year: 2026 },
+  { name: "รางวัลเลิศรัฐ ประเภทขยายผลมาตรฐานการบริการ", year: 2026 },
+].map((a, i) => ({ ...a, logo: `/awards/${String(i).padStart(2, "0")}.webp` }));

@@ -1,0 +1,14 @@
+---
+// Temporary preview: both award layouts side by side. Delete once one is chosen.
+import Site from "../layouts/Site.astro";
+import AwardsTimeline from "../components/AwardsTimeline.astro";
+import AwardsMarquee from "../components/AwardsMarquee.astro";
+---
+<Site title="ตัวอย่างส่วนรางวัล" description="preview">
+  <main>
+    <p class="wrap demo-label">แบบที่ 1 · Timeline ตามปี</p>
+    <AwardsTimeline />
+    <p class="wrap demo-label">แบบที่ 2 · แถบโลโก้เลื่อน</p>
+    <AwardsMarquee />
+  </main>
+</Site>

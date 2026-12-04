@@ -1,0 +1,19 @@
+---
+// Option 2: logo strip drifting sideways; greyscale until hovered
+import { awards } from "../data/home";
+---
+<section class="block awards-mq">
+  <div class="wrap aw-head rv">
+    <h2><span class="big">{awards.length}</span> รางวัลที่ได้รับ</h2>
+    <p>ความเชื่อมั่นจากรางวัลระดับชาติและนานาชาติ</p>
+  </div>
+  <div class="marquee logos" aria-label="รางวัลที่ได้รับ">
+    <div class="track">
+      {[0, 1].map((copy) => (
+        <ul aria-hidden={copy ? "true" : undefined}>
+          {awards.map((a) => <li title={`${a.name} · ${a.year}`}><img src={a.logo} alt={copy ? "" : `${a.name} ${a.year}`} loading="lazy" decoding="async" /></li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>

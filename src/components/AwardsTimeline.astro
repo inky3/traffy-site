@@ -1,0 +1,23 @@
+---
+// Option 1: big count + year-by-year timeline (scrolls sideways on phones)
+import { awards } from "../data/home";
+const years = [...new Set(awards.map((a) => a.year))];
+---
+<section class="block awards-tl">
+  <div class="wrap aw-head rv">
+    <h2><span class="big">{awards.length}</span> รางวัลระดับชาติและนานาชาติ</h2>
+    <p>ตั้งแต่ {years[0]} ถึง {years.at(-1)}</p>
+  </div>
+  <div class="wrap tl" tabindex="0" aria-label="ไทม์ไลน์รางวัล">
+    {years.map((y, i) => (
+      <div class="tl-year rv" style={`--d:${i}`}>
+        <b>{y}</b>
+        <ul>
+          {awards.filter((a) => a.year === y).map((a) => (
+            <li><img src={a.logo} alt="" loading="lazy" decoding="async" /><span>{a.name}</span></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
