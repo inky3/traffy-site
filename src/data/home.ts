@@ -13,9 +13,9 @@ export const hero = {
 
 // the two "more info" paths under the hero: People (ประชาชน) and Public (หน่วยงาน)
 export const doors = [
-  { title: "สำหรับประชาชน", href: hero.citizen,
+  { tone: "people", title: "สำหรับประชาชน", href: hero.citizen,
     points: ["แจ้งปัญหาผ่าน LINE ได้ทุกที่ ทุกเวลา", "ติดตามสถานะ และแชทกับเจ้าหน้าที่ได้", "แจ้งผ่าน QR Code ของหน่วยงานได้โดยตรง"] },
-  { title: "สำหรับหน่วยงาน", href: hero.agency,
+  { tone: "public", title: "สำหรับหน่วยงาน", href: hero.agency,
     points: ["รับเรื่องร้องเรียนตรงถึงหน่วยงาน", "ระบบจัดการเรื่องสำหรับเจ้าหน้าที่", "คู่มือการใช้งาน และ API เชื่อมระบบ"] },
 ];
 
@@ -56,8 +56,8 @@ export const resources = [
 ];
 
 export const footerLinks = [
-  { title: "สำหรับประชาชน", href: hero.citizen },
-  { title: "สำหรับหน่วยงาน", href: hero.agency },
+  { tone: "people", title: "สำหรับประชาชน", href: hero.citizen },
+  { tone: "public", title: "สำหรับหน่วยงาน", href: hero.agency },
   { title: "การต่อยอด", href: `${SITE}/42b1ee1bcf198033a275db4b294ec719` },
   { title: "ประกาศ", href: `${SITE}/42b1ee1bcf198024a55ffb224bbe23f2` },
   { title: "ศูนย์ข้อมูล", href: `${SITE}/42b1ee1bcf1980a0a549e9fcf2985541` },

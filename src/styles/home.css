@@ -431,3 +431,14 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .door h2 { font-size: 20px; margin-bottom: 8px; }
   .door ul { font-size: 14px; margin-bottom: 12px; }
 }
+
+/* colour identities, shown only on hover / focus / tap: People = orange, Public = blue */
+.people { --tone: #f08a24; --tone-text: #b85a0b; --tone-soft: rgb(240 138 36 / .16); } /* darker text shade keeps contrast readable */
+.public { --tone: #1f6fd1; --tone-text: #1f6fd1; --tone-soft: rgb(31 111 209 / .16); }
+.btn-line.people, .btn-line.public, .door.people, .door.public { transition: border-color .3s, box-shadow .3s, color .3s, transform .3s, background .3s; }
+.btn-line.people:hover, .btn-line.public:hover, .btn-line.people:focus-visible, .btn-line.public:focus-visible, .btn-line.people:active, .btn-line.public:active {
+  border-color: var(--tone); color: var(--tone-text); box-shadow: 0 0 0 4px var(--tone-soft), 0 6px 22px var(--tone-soft); outline: none; }
+.door { border: 1px solid transparent; }
+.door:hover, .door:focus-visible, .door:active { border-color: var(--tone); background: #fff; box-shadow: 0 0 0 4px var(--tone-soft), 0 18px 40px var(--tone-soft); outline: none; }
+.door .door-go { transition: color .3s; }
+.door:hover .door-go, .door:focus-visible .door-go, .door:active .door-go { color: var(--tone-text); }
