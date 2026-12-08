@@ -408,3 +408,26 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .ph-img { width: 130px; height: 86px; }
   .mega svg { width: 22px; height: 22px; }
 }
+
+/* hero: People / Public as equal outlined buttons under the main report button */
+.paths { display: flex; justify-content: center; gap: 10px; }
+.btn-line { min-width: 176px; height: 44px; padding: 0 20px; border: 1px solid var(--line); background: #fff; font-size: 15px; font-weight: 500; }
+.btn-line:hover { border-color: var(--text); }
+
+/* two doors: one card per audience */
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 24px; }
+.door { display: flex; flex-direction: column; padding: 28px 32px; border-radius: var(--radius); background: var(--soft); transition: transform .3s, box-shadow .3s; }
+.door:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgb(0 0 0 / .07); }
+.door small { color: var(--brand); font-weight: 600; letter-spacing: .04em; }
+.door h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 4px 0 14px; }
+.door ul { margin: 0 0 20px; padding-left: 18px; color: var(--muted); }
+.door li + li { margin-top: 4px; }
+.door-go { margin-top: auto; font-weight: 600; }
+@media (max-width: 640px) {
+  .paths { width: 100%; }
+  .paths .btn-line { flex: 1; height: 42px; padding: 0 10px; font-size: 14px; }
+  .doors { grid-template-columns: 1fr; gap: 8px; }
+  .door { padding: 18px 20px; }
+  .door h2 { font-size: 20px; margin-bottom: 8px; }
+  .door ul { font-size: 14px; margin-bottom: 12px; }
+}

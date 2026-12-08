@@ -11,6 +11,14 @@ export const hero = {
   agency: `${SITE}/42b1ee1bcf1980ed9275e546ef19f90e`,
 };
 
+// the two "more info" paths under the hero: People (ประชาชน) and Public (หน่วยงาน)
+export const doors = [
+  { title: "สำหรับประชาชน", href: hero.citizen,
+    points: ["แจ้งปัญหาผ่าน LINE ได้ทุกที่ ทุกเวลา", "ติดตามสถานะ และแชทกับเจ้าหน้าที่ได้", "แจ้งผ่าน QR Code ของหน่วยงานได้โดยตรง"] },
+  { title: "สำหรับหน่วยงาน", href: hero.agency,
+    points: ["รับเรื่องร้องเรียนตรงถึงหน่วยงาน", "ระบบจัดการเรื่องสำหรับเจ้าหน้าที่", "คู่มือการใช้งาน และ API เชื่อมระบบ"] },
+];
+
 // TODO: real numbers from the team. Shown as-is until replaced.
 export const stats = [
   { value: "X,XXX,XXX", label: "เรื่องที่ได้รับแจ้ง" },
