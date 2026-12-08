@@ -448,3 +448,54 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 .door ul { color: var(--muted); }
 .door .door-go { transition: color .3s; }
 .door:is(:hover, :focus-visible, :active) .door-go { color: var(--tone-text); }
+
+/* People page */
+.p-hero { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; padding-block: 40px 24px; }
+.p-kicker { margin: 0 0 8px; color: #b85a0b; font-weight: 600; }
+.p-hero h1 { font-size: clamp(32px, 5vw, 56px); }
+.p-hero .lead { margin: 16px 0 28px; max-width: 520px; }
+.qr { position: relative; overflow: hidden; isolation: isolate; margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 24px; text-align: center; background: #fff; }
+.qr::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), var(--tone-glow), transparent 70%); }
+.qr:hover { border-color: var(--tone-line); }
+.qr:hover::before { opacity: 1; }
+.qr img { width: 200px; height: 200px; }
+.qr figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.qr figcaption b { color: var(--text); }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.way { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); }
+.way h3 { font-size: 22px; }
+.way > p { margin: 6px 0 18px; color: var(--muted); font-size: 15px; }
+.way ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+.way li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: baseline; }
+.way li::before { content: counter(s); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--soft); font-size: 13px; font-weight: 700; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; }
+.flow li { position: relative; padding: 0 20px 0 0; }
+.flow li span { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; border-radius: 50%; background: var(--text); color: #fff; font-weight: 700; position: relative; z-index: 1; }
+.flow li:not(:last-child)::after { content: ""; position: absolute; top: 20px; left: 40px; right: 0; border-top: 2px dashed var(--line); }
+.flow h3 { font-size: 18px; margin-bottom: 4px; }
+.flow p { margin: 0; color: var(--muted); font-size: 15px; }
+.two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
+.two h2 { margin-bottom: 20px; }
+.track { margin: 0; padding: 0; list-style: none; counter-reset: t; display: grid; gap: 12px; }
+.track li { counter-increment: t; padding: 16px 18px; border-radius: 16px; background: var(--soft); }
+.track li::before { content: counter(t) ". "; font-weight: 700; }
+.help { display: flex; justify-content: space-between; gap: 32px; padding: 32px 36px; border-radius: var(--radius); background: var(--soft); }
+.help h2 { margin-bottom: 8px; }
+.help p { margin: 4px 0; color: var(--muted); }
+.help a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.help ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; align-content: center; }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; row-gap: 28px; } .flow li:nth-child(2)::after { display: none; } .two { grid-template-columns: 1fr; gap: 32px; } }
+@media (max-width: 640px) {
+  .p-hero { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; }
+  .p-hero .btn-xl { width: 100%; }
+  .qr { display: none; } /* on a phone the button opens LINE directly */
+  .ways { grid-template-columns: 1fr; }
+  .way { padding: 20px; } .way h3 { font-size: 18px; } .way li { font-size: 14px; }
+  .flow { grid-template-columns: 1fr; row-gap: 16px; }
+  .flow li { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; padding: 0; }
+  .flow li span { width: 32px; height: 32px; margin: 0; grid-row: span 2; font-size: 14px; }
+  .flow li::after { display: none; }
+  .flow h3 { font-size: 16px; } .flow p { font-size: 14px; }
+  .track li { padding: 12px 14px; font-size: 14px; }
+  .help { flex-direction: column; padding: 22px; gap: 16px; }
+}

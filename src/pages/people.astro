@@ -1,0 +1,70 @@
+---
+// สำหรับประชาชน (People): how to report, where it goes, how to follow up, where to get help
+import Site from "../layouts/Site.astro";
+import { REPORT_URL } from "../data/home";
+import { HELP_LINE, ways, flow, track, VIDEO, more } from "../data/people";
+---
+<Site title="สำหรับประชาชน – Traffy Fondue" description="แจ้งปัญหาเมืองผ่าน LINE พร้อมติดตามความคืบหน้าได้ทุกขั้นตอน">
+  <main class="people-page">
+    <section class="wrap p-hero">
+      <div>
+        <a class="back" href="/">← หน้าแรก</a>
+        <p class="p-kicker">สำหรับประชาชน</p>
+        <h1>เจอปัญหาเมือง<br />แจ้งผ่าน Traffy Fondue ได้ง่าย ๆ</h1>
+        <p class="lead">แจ้งปัญหา พร้อมติดตามความคืบหน้าได้ผ่าน LINE ไม่ต้องลงแอปเพิ่ม</p>
+        <a class="btn btn-dark btn-xl shout" href={REPORT_URL}>เพิ่มเพื่อน @traffyfondue</a>
+      </div>
+      <figure class="qr people">
+        <img src="/line-qr.svg" alt="QR Code เพิ่มเพื่อน LINE @traffyfondue" width="200" height="200" />
+        <figcaption>สแกนด้วยมือถือ<br /><b>LINE @traffyfondue</b></figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap block">
+      <h2 class="rv">แจ้งได้ 2 วิธี</h2>
+      <div class="ways">
+        {ways.map((w, i) => (
+          <article class="way rv" style={`--d:${i}`}>
+            <h3>{w.title}</h3>
+            <p>{w.note}</p>
+            <ol>{w.steps.map((s) => <li>{s}</li>)}</ol>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2 class="rv">แจ้งแล้ว เรื่องไปถึงใคร?</h2>
+      <ol class="flow">
+        {flow.map((f, i) => (
+          <li class="rv" style={`--d:${i}`}><span>{i + 1}</span><h3>{f.title}</h3><p>{f.text}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap block two">
+      <div class="rv">
+        <h2>ดูวิดีโอวิธีแจ้ง</h2>
+        <button class="n-facade" data-embed={`https://www.youtube.com/embed/${VIDEO}?autoplay=1`} data-title="วิธีแจ้งเรื่องผ่าน Traffy Fondue">
+          <img src={`https://i.ytimg.com/vi/${VIDEO}/hqdefault.jpg`} alt="" loading="lazy" />
+          <span class="n-facade-btn">▶ เล่นวิดีโอ</span>
+        </button>
+      </div>
+      <div class="rv">
+        <h2>ติดตามเรื่องที่แจ้ง</h2>
+        <ol class="track">{track.map((t) => <li>{t}</li>)}</ol>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <div class="help rv">
+        <div>
+          <h2>ต้องการความช่วยเหลือ?</h2>
+          <p>ติดต่อทีม Traffy Fondue วันจันทร์–ศุกร์ 9:00–16:00 น.</p>
+          <p><a href={HELP_LINE}>LINE @fonduehelp</a> · <a href="mailto:traffyteam@gmail.com">traffyteam@gmail.com</a></p>
+        </div>
+        <ul>{more.map((m) => <li><a href={m.href} target="_blank" rel="noopener">{m.title} ↗</a></li>)}</ul>
+      </div>
+    </section>
+  </main>
+</Site>

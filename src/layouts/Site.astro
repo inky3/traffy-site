@@ -48,7 +48,7 @@ const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
       document.querySelectorAll(".rv").forEach((el) => io.observe(el));
     }
     // soft light follows the pointer on the cabinet badge and the People / Public buttons
-    document.querySelectorAll(".eyebrow, .people, .public").forEach((el) => el.addEventListener("pointermove", (e) => {
+    document.querySelectorAll(".eyebrow, .people, .public, .qr").forEach((el) => el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--x", `${e.clientX - r.left}px`); el.style.setProperty("--y", `${e.clientY - r.top}px`);
     }));

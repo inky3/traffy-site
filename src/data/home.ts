@@ -1,13 +1,13 @@
 // Text and links on the home page. Edit here; news and activities come live from Notion.
 const SITE = "https://salt-beanie-d24.notion.site"; // Notion sub-pages until they move into this site
 
-export const REPORT_URL = "https://lin.ee/pRPBNq2"; // "แจ้งปัญหา" → LINE @traffyfondue
+export const REPORT_URL = "https://lin.ee/nwxfnHw"; // "แจ้งปัญหา" → add LINE @traffyfondue (lin.ee/pRPBNq2 is @fonduehelp, the support account)
 
 export const hero = {
   eyebrow: "ครม. มีมติเห็นชอบให้ขยายผลการใช้งาน · 22 ก.ย. 69",
   title: "เจอปัญหาเมือง\nแจ้งได้ ง่ายนิดเดียว",
   lead: "Traffy Fondue แพลตฟอร์มรับแจ้งและบริหารจัดการปัญหาเมือง ส่งเรื่องถึงหน่วยงานที่รับผิดชอบ และติดตามได้จนแก้เสร็จ พัฒนาโดย สวทช.",
-  citizen: `${SITE}/42b1ee1bcf198006a697c17869363d55`,
+  citizen: "/people",
   agency: `${SITE}/42b1ee1bcf1980ed9275e546ef19f90e`,
 };
 
