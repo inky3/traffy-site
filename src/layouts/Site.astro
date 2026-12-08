@@ -47,8 +47,8 @@ const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
       document.querySelectorAll(".rv").forEach((el) => io.observe(el));
     }
-    // light on the cabinet-resolution badge follows the pointer
-    document.querySelectorAll(".eyebrow").forEach((el) => el.addEventListener("pointermove", (e) => {
+    // soft light follows the pointer on the cabinet badge and the People / Public buttons
+    document.querySelectorAll(".eyebrow, .people, .public").forEach((el) => el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--x", `${e.clientX - r.left}px`); el.style.setProperty("--y", `${e.clientY - r.top}px`);
     }));

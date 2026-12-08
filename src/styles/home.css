@@ -417,7 +417,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 /* two doors: one card per audience */
 .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 8px 24px; }
 .door { display: flex; flex-direction: column; padding: 28px 32px; border-radius: var(--radius); background: var(--soft); transition: transform .3s, box-shadow .3s; }
-.door:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgb(0 0 0 / .07); }
+.door:hover { transform: translateY(-2px); }
 .door small { color: var(--brand); font-weight: 600; letter-spacing: .04em; }
 .door h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 4px 0 14px; }
 .door ul { margin: 0 0 20px; padding-left: 18px; color: var(--muted); }
@@ -432,13 +432,19 @@ h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
   .door ul { font-size: 14px; margin-bottom: 12px; }
 }
 
-/* colour identities, shown only on hover / focus / tap: People = orange, Public = blue */
-.people { --tone: #f08a24; --tone-text: #b85a0b; --tone-soft: rgb(240 138 36 / .16); } /* darker text shade keeps contrast readable */
-.public { --tone: #1f6fd1; --tone-text: #1f6fd1; --tone-soft: rgb(31 111 209 / .16); }
-.btn-line.people, .btn-line.public, .door.people, .door.public { transition: border-color .3s, box-shadow .3s, color .3s, transform .3s, background .3s; }
-.btn-line.people:hover, .btn-line.public:hover, .btn-line.people:focus-visible, .btn-line.public:focus-visible, .btn-line.people:active, .btn-line.public:active {
-  border-color: var(--tone); color: var(--tone-text); box-shadow: 0 0 0 4px var(--tone-soft), 0 6px 22px var(--tone-soft); outline: none; }
+/* colour identities, same soft glow as the cabinet badge: a light that follows the pointer.
+   People = orange, Public = blue; nothing shows until hover / focus / tap. */
+.people { --tone: #f08a24; --tone-text: #b85a0b; --tone-line: #f3c9a0; --tone-bg: #fffaf5; --tone-glow: rgb(240 138 36 / .20); } /* darker text shade keeps contrast readable */
+.public { --tone: #1f6fd1; --tone-text: #1f6fd1; --tone-line: #b6cff0; --tone-bg: #f7faff; --tone-glow: rgb(31 111 209 / .18); }
+.btn-line.people, .btn-line.public, .door.people, .door.public { position: relative; overflow: hidden; isolation: isolate; transition: border-color .3s, background .3s, color .3s, transform .3s; }
+.btn-line.people::before, .btn-line.public::before, .door.people::before, .door.public::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; pointer-events: none;
+  background: radial-gradient(180px circle at var(--x, 50%) var(--y, 50%), var(--tone-glow), transparent 70%); }
+.door.people::before, .door.public::before { background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), var(--tone-glow), transparent 70%); }
+:is(.btn-line, .door):is(.people, .public):is(:hover, :focus-visible, :active) { border-color: var(--tone-line); background: var(--tone-bg); color: var(--tone-text); outline: none; }
+:is(.btn-line, .door):is(.people, .public):is(:hover, :focus-visible, :active)::before { opacity: 1; }
 .door { border: 1px solid transparent; }
-.door:hover, .door:focus-visible, .door:active { border-color: var(--tone); background: #fff; box-shadow: 0 0 0 4px var(--tone-soft), 0 18px 40px var(--tone-soft); outline: none; }
+.door h2, .door ul { color: var(--text); }
+.door ul { color: var(--muted); }
 .door .door-go { transition: color .3s; }
-.door:hover .door-go, .door:focus-visible .door-go, .door:active .door-go { color: var(--tone-text); }
+.door:is(:hover, :focus-visible, :active) .door-go { color: var(--tone-text); }
